@@ -1,8 +1,19 @@
 # Static release contract
 
-Run `pnpm release:verify` with Node `>=22.19.0 <23` and pnpm `9.12.1`. The gate installs from the frozen lockfile, validates canonical knowledge and layout, runs contract/domain/all unit tests, typecheck, lint, build, static generation, artifact validation, and the accepted functional and deployment Playwright suites against `.output/public` served as static files. The directory `.output/public` is the deployment artifact; `.output/server` is not needed at runtime. Keep the artifact and its `release-manifest.json` together.
+Run `pnpm release:verify` with Node `>=22.19.0 <23` and pnpm `9.12.1`. The gate installs from the frozen lockfile, validates canonical knowledge and layout, runs contract/domain/all unit tests, typecheck, lint, build, static generation, artifact validation, and the WP-14A functional and WP-15 deployment Playwright suites against `.output/public` served as static files. Deploy `.output/public` and keep its `release-manifest.json` with it. Owner acceptance and verification on the chosen host are separate steps.
 
-`release-manifest.json` records the canonical knowledge release and schema versions, layout version, source fingerprints, route count, and a release ID derived from those inputs and the complete public artifact contents. The gate fails before delivery if the knowledge or layout validator fails, expected canonical routes are missing, the artifact lacks fingerprinted JS/CSS, or source/test files appear in public output. The host should serve the directory as static files, resolve `/path` to `/path/index.html`, serve `200.html` for unknown client routes with an HTTP 404 where supported, and redirect `/` to `/en`.
+With dependencies already installed, generate and verify the static artifact locally:
+
+```powershell
+pnpm generate
+pnpm release:artifact
+$env:PLAYWRIGHT_STATIC_ARTIFACT = '1'
+pnpm test:e2e tests/e2e/wp14-functional.spec.ts tests/e2e/wp15-deployment.spec.ts
+```
+
+Run the browser checks with port 3000 available. They use the static artifact server. Spike tests use the separate development opt-in described in the [README](../README.md#experimental-spike).
+
+`release-manifest.json` records the canonical knowledge release and schema versions, layout version, source fingerprints, route count, and a release ID derived from those inputs and the public artifact files. The hash calculation excludes the manifest itself. The gate fails before delivery if the knowledge or layout validator fails, expected canonical routes are missing, the artifact lacks fingerprinted JS/CSS, or Spike or source/test files appear in public output. The host should serve the directory as static files, resolve `/path` to `/path/index.html`, serve `200.html` for unknown client routes with an HTTP 404 where supported, and redirect `/` to `/en`.
 
 ## Cache policy
 
@@ -22,4 +33,4 @@ Publish new hashed assets before switching the route HTML. Retain old hashed ass
 4. Roll back if a release fails the deployment gate, direct routes, asset loading, canonical identity, or critical functional smoke. Set the active artifact pointer to the recorded previous known-good directory. Keep both releases and their hashed assets available.
 5. After rollback, repeat the six routes above, confirm the previous release manifest ID, and check the host's HTML and hashed-asset cache headers.
 
-Locally, the pointer can be simulated by setting `RELEASE_ARTIFACT` to either versioned directory when launching `pnpm release:serve`; a real provider must supply the pointer/switch mechanism. A release ID here fingerprints key source/version files, not every output byte. Production storage, credentials, DNS, and provider header rules remain operational configuration.
+Locally, the pointer can be simulated by setting `RELEASE_ARTIFACT` to either versioned directory when launching `pnpm release:serve`. A real provider must supply the pointer/switch mechanism. Production storage, credentials, DNS, and provider header rules remain operational configuration.

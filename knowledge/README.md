@@ -2,7 +2,7 @@
 
 `knowledge/source/` is the authoritative runtime-independent production data for the current knowledge release. It is faithfully generated from `artifacts/ADHD_Interactive_Explorer_Production_Knowledge_Pack_v1.0.md` by `pnpm knowledge:ingest`. The Markdown pack is the approved upstream input; spike fixtures, spike edge IDs, and spike layouts are not inputs.
 
-`knowledge/schemas/` contains reusable JSON Schema contracts. `knowledge/generated/` and `knowledge/layouts/` are reserved for future derived artifacts and are never authoritative. WP-02 does not generate a production layout.
+`knowledge/schemas/` contains reusable JSON Schema contracts. `knowledge/generated/` is reserved for derived artifacts. `knowledge/layouts/` contains the versioned production geometry derived from the canonical graph. See the [layout contract](layouts/README.md) for generation and validation.
 
 Run `pnpm knowledge:validate` after any edit. The command validates schemas, frozen canonical invariants, release-specific registry counts, references, evidence/source provenance, EN/FA localization, mandatory safety copy, supported versions, presentation isolation, and prohibited assessment/profile fields. `pnpm test:contract` runs the positive release contract and all intentionally invalid fixtures.
 

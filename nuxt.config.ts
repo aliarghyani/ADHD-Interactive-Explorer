@@ -47,7 +47,26 @@ const desktopSystemMapSource = 'components/system-map/DesktopSystemMap.client.vu
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n'],
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/ui',
+    '@nuxtjs/i18n',
+    (_options, nuxt) => {
+      if (nuxt.options.dev && process.env.ADHD_ENABLE_SPIKE === '1') return
+
+      nuxt.hook('pages:extend', (pages) => {
+        // Remove the experimental pages before Nuxt generates its route tables.
+        function removeSpikePages(routes: typeof pages) {
+          for (let index = routes.length - 1; index >= 0; index--) {
+            const page = routes[index]
+            if (page?.file?.replaceAll('\\', '/').includes('/pages/[locale]/spike/')) routes.splice(index, 1)
+            else if (page?.children) removeSpikePages(page.children)
+          }
+        }
+        removeSpikePages(pages)
+      })
+    },
+  ],
   // Static fallback entries have no prerendered route payload. Ship only these two sentences.
   appConfig: {
     shellDisclaimer: { en: getHomeSafetyText('en'), fa: getHomeSafetyText('fa') },
@@ -78,11 +97,6 @@ export default defineNuxtConfig({
       routes: [
         '/en',
         '/fa',
-        '/en/spike/map',
-        '/en/spike/map/BEH1',
-        '/en/spike/map/NOT-A-NODE',
-        '/fa/spike/map',
-        '/fa/spike/map/BEH1',
         ...systemMapRoutes,
         ...behaviourRoutes,
         ...contextRoutes,
