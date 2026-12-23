@@ -49,12 +49,38 @@ async function schemaErrors(bundle, root) {
   return errors
 }
 
+function validatePathwaySteps(path, edgesById, errors) {
+  const { orderedNodeIds: nodes, edgeIds } = path
+  const expected = nodes.length - 1
+  if (edgeIds.length !== expected) {
+    const index = Math.min(expected, edgeIds.length)
+    const detail = edgeIds.length < expected
+      ? `missing edge for ${nodes[index]} → ${nodes[index + 1]}`
+      : `extra edge ${edgeIds[index]}`
+    addError(errors, 'domain', 'PATHWAY_EDGE_COUNT', `${path.id} edgeIds[${index}]: ${detail}; expected ${expected}, found ${edgeIds.length}`)
+  }
+  edgeIds.forEach((id, index) => {
+    const edge = edgesById.get(id)
+    const position = `${path.id} edgeIds[${index}] ${id}`
+    if (!edge) {
+      addError(errors, 'domain', 'PATHWAY_EDGE_REFERENCE', `${position}: unknown edge`)
+      return
+    }
+    if (index >= expected) return
+    const from = nodes[index]
+    const to = nodes[index + 1]
+    if (edge.sourceId === from && edge.targetId === to) return
+    if (edge.relationshipType === 'FEEDBACK_WITH' && edge.sourceId === to && edge.targetId === from) return
+    addError(errors, 'domain', 'PATHWAY_EDGE_ORDER', `${position}: expected ${from} → ${to}, found ${edge.sourceId} → ${edge.targetId}`)
+  })
+}
+
 function domainErrors(bundle) {
   const errors = []
   const nodes = bundle.nodes.nodes
   const edges = bundle.edges.edges
   const nodeIds = new Set(nodes.map((node) => node.id))
-  const edgeIds = new Set(edges.map((edge) => edge.id))
+  const edgesById = new Map(edges.map((edge) => [edge.id, edge]))
   if (nodes.length !== 30) addError(errors, 'domain', 'NODE_COUNT', `Expected 30 nodes; found ${nodes.length}`)
   if (duplicates(nodes.map((node) => node.id)).length) addError(errors, 'domain', 'DUPLICATE_NODE_ID', 'Canonical node IDs must be unique')
   if (edges.length !== 49) addError(errors, 'domain', 'EDGE_COUNT', `Expected 49 edges; found ${edges.length}`)
@@ -71,12 +97,20 @@ function domainErrors(bundle) {
   const registries = { nodes, edges, pathways: bundle.pathways.pathways, mappings: bundle.mappings.mappings, functionalExamples: bundle.functionalExamples.functionalExamples, alternatives: bundle.alternatives.alternatives, feedbackLoops: bundle.feedbackLoops.feedbackLoops, presentations: bundle.presentations.presentations, sources: bundle.sources.sources, evidence: bundle.evidence.evidence }
   for (const [name, count] of Object.entries(expected)) if (registries[name]?.length !== count) addError(errors, 'domain', 'RELEASE_REGISTRY_COUNT', `${name}: expected ${count}, found ${registries[name]?.length}`)
   for (const path of bundle.pathways.pathways) {
+    if (!Array.isArray(path.orderedNodeIds) || path.orderedNodeIds.length < 2) {
+      addError(errors, 'domain', 'PATHWAY_NODE_COUNT', `${path.id}: orderedNodeIds must contain at least two nodes`)
+      continue
+    }
     if (!exists(nodeIds, [path.behaviourId, ...path.orderedNodeIds])) addError(errors, 'domain', 'PATHWAY_NODE_REFERENCE', path.id)
-    if (!exists(edgeIds, path.edgeIds)) addError(errors, 'domain', 'PATHWAY_EDGE_REFERENCE', path.id)
+    if (!Array.isArray(path.edgeIds)) {
+      addError(errors, 'domain', 'PATHWAY_EDGE_COUNT', `${path.id}: expected edgeIds array with ${path.orderedNodeIds.length - 1} edges`)
+      continue
+    }
+    validatePathwaySteps(path, edgesById, errors)
   }
   for (const mapping of bundle.mappings.mappings) if (!exists(nodeIds, [mapping.contextId, mapping.behaviourId, mapping.regulationId])) addError(errors, 'domain', 'MAPPING_NODE_REFERENCE', mapping.id)
-  for (const example of bundle.functionalExamples.functionalExamples) if (!exists(nodeIds, [example.behaviourId, example.domainId]) || (example.edgeId && !edgeIds.has(example.edgeId))) addError(errors, 'domain', 'FUNCTIONAL_REFERENCE', example.id)
-  for (const loop of bundle.feedbackLoops.feedbackLoops) if (!exists(nodeIds, loop.nodeIds) || !exists(edgeIds, loop.edgeIds)) addError(errors, 'domain', 'LOOP_REFERENCE', loop.id)
+  for (const example of bundle.functionalExamples.functionalExamples) if (!exists(nodeIds, [example.behaviourId, example.domainId]) || (example.edgeId && !edgesById.has(example.edgeId))) addError(errors, 'domain', 'FUNCTIONAL_REFERENCE', example.id)
+  for (const loop of bundle.feedbackLoops.feedbackLoops) if (!exists(nodeIds, loop.nodeIds) || !exists(edgesById, loop.edgeIds)) addError(errors, 'domain', 'LOOP_REFERENCE', loop.id)
   for (const presentation of bundle.presentations.presentations) {
     if (!presentation.clinicalAnchorIds.length || presentation.clinicalAnchorIds.some((id) => !/^CA[12]$/.test(id))) addError(errors, 'domain', 'PRESENTATION_CONCEPT_REFERENCE', presentation.id)
     const forbidden = ['behaviourIds', 'selectedBehaviourIds', 'sessionState', 'regulationIds', 'pathwayIds', 'patternIds']

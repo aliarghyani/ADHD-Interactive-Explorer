@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { getHomeSafetyText } from './features/home/home-safety.server'
 
 const canonicalNodes = JSON.parse(
   readFileSync(new URL('./knowledge/source/graph/nodes.json', import.meta.url), 'utf8'),
@@ -47,6 +48,10 @@ const desktopSystemMapSource = 'components/system-map/DesktopSystemMap.client.vu
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   modules: ['@nuxt/eslint', '@nuxt/ui', '@nuxtjs/i18n'],
+  // Static fallback entries have no prerendered route payload. Ship only these two sentences.
+  appConfig: {
+    shellDisclaimer: { en: getHomeSafetyText('en'), fa: getHomeSafetyText('fa') },
+  },
   ui: {
     fonts: false,
     colorMode: false,
