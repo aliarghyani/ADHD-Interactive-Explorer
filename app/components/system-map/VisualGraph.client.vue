@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<{
   copy: SystemMapCopy
   viewportTransform?: ViewportTransformOptions
 }>(), {
-  viewportTransform: () => ({ minScale: 0.18, maxScale: 1, padding: 20 }),
+  viewportTransform: () => ({ minScale: 0.65, maxScale: 1, padding: 20 }),
 })
 
 const emit = defineEmits<{
@@ -38,7 +38,6 @@ const viewport = ref<HTMLElement | null>(null)
 const scale = ref(1)
 const geometry = nodeGeometryById(props.layout)
 let resizeObserver: ResizeObserver | undefined
-let lastMeasuredWidth = 0
 
 const hasSelection = computed(() => Boolean(props.model.selectedNodeId))
 const visibleGeometry = computed(() => props.model.nodes
@@ -56,9 +55,10 @@ const anchorGeometry = computed(() => props.model.nodes
   .filter((item): item is NodeGeometry => Boolean(item)))
 const anchorBounds = computed(() => {
   const items = anchorGeometry.value
-  const left = Math.min(...items.map((item) => item.x)) - 42
-  const top = Math.min(...items.map((item) => item.y)) - 58
-  const right = Math.max(...items.map((item) => item.x + item.width)) + 42
+  // Reserve space for both lines of the clinical boundary above the anchors.
+  const left = Math.min(...items.map((item) => item.x)) - 190
+  const top = Math.min(...items.map((item) => item.y)) - 84
+  const right = Math.max(...items.map((item) => item.x + item.width)) + 190
   const bottom = Math.max(...items.map((item) => item.y + item.height)) + 38
   return { left, top, width: right - left, height: bottom - top }
 })
@@ -78,9 +78,10 @@ onMounted(() => {
   fitToGraph()
   // Center the internal viewport without moving the surrounding document.
   void nextTick(() => centerNode(props.model.selectedNodeId ?? firstFocusableNodeId()))
-  resizeObserver = new ResizeObserver((entries) => {
-    const width = entries[0]?.contentRect.width
-    if (width && Math.abs(width - lastMeasuredWidth) >= 1) fitToGraph(false, width)
+  resizeObserver = new ResizeObserver(() => {
+    const active = viewport.value?.contains(document.activeElement)
+    centerNode(active ? focusedNodeId.value : props.model.selectedNodeId ?? focusedNodeId.value)
+    if (active && focusedNodeId.value) revealNode(focusedNodeId.value)
   })
   if (viewport.value) resizeObserver.observe(viewport.value)
   requestAnimationFrame(() => {
@@ -96,16 +97,25 @@ watch(visibleGeometry, (nodes) => {
   }
 })
 
-function fitToGraph(resetScroll = false, measuredWidth?: number) {
-  const width = measuredWidth ?? viewport.value?.clientWidth ?? props.layout.graphBounds.width
-  lastMeasuredWidth = width
+watch(() => props.model.selectedNodeId, (id) => {
+  if (!id) return
+  // History may change selection while focus still belongs to the old node.
+  // Semantic navigation must keep focus outside the visual renderer.
+  if (viewport.value?.contains(document.activeElement)) {
+    if (focusedNodeId.value !== id) void focusNode(id)
+  } else {
+    centerNode(id)
+  }
+}, { flush: 'post' })
+
+function fitToGraph() {
+  const width = viewport.value?.clientWidth ?? props.layout.graphBounds.width
   const availableWidth = Math.max(1, width - props.viewportTransform.padding * 2)
   const nextScale = Math.min(
     props.viewportTransform.maxScale,
-    Math.max(0.65, props.viewportTransform.minScale, availableWidth / props.layout.graphBounds.width),
+    Math.max(0.72, props.viewportTransform.minScale, availableWidth / props.layout.graphBounds.width),
   )
   if (Math.abs(nextScale - scale.value) >= 0.001) scale.value = nextScale
-  if (resetScroll && viewport.value) viewport.value.scrollTo({ top: 0, left: 0 })
 }
 
 function centerNode(id: CanonicalNodeId | null) {
@@ -117,8 +127,8 @@ function centerNode(id: CanonicalNodeId | null) {
 }
 
 function resetView() {
-  fitToGraph(true)
-  void nextTick(() => centerNode(firstFocusableNodeId()))
+  fitToGraph()
+  void nextTick(() => centerNode(props.model.selectedNodeId ?? firstFocusableNodeId()))
   emit('resetRequested')
 }
 
@@ -139,13 +149,23 @@ async function focusNode(nodeId: CanonicalNodeId | null = props.model.selectedNo
   if (!targetId) return
   focusedNodeId.value = targetId
   await nextTick()
-  const target = graphNodeElement(targetId)
-  target?.focus({ preventScroll: true })
-  target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  graphNodeElement(targetId)?.focus({ preventScroll: true })
+  revealNode(targetId)
+}
+
+function revealNode(nodeId: CanonicalNodeId): void {
+  graphNodeElement(nodeId)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+}
+
+function selectVisibleNode(nodeId: CanonicalNodeId): void {
+  // Wait for click rather than pointer-down so the button can't move under the pointer.
+  revealNode(nodeId)
+  emit('nodeSelected', nodeId)
 }
 
 function handleNodeFocus(nodeId: CanonicalNodeId): void {
   focusedNodeId.value = nodeId
+  if (graphNodeElement(nodeId)?.matches(':focus-visible')) revealNode(nodeId)
   emit('nodeFocused', nodeId)
 }
 
@@ -157,7 +177,7 @@ function handleNodeKeydown(nodeId: CanonicalNodeId, event: KeyboardEvent): void 
   }
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
-    emit('nodeSelected', nodeId)
+    selectVisibleNode(nodeId)
     return
   }
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
@@ -173,17 +193,16 @@ defineExpose({ focusedNodeId, focusNode })
   <div role="group" class="system-visual-graph" aria-labelledby="system-visual-graph-heading" aria-describedby="system-visual-graph-description system-visual-graph-instructions">
     <header class="system-graph-toolbar">
       <div>
-        <p class="system-map-eyebrow">{{ copy.explanatoryNetwork }}</p>
         <h2 id="system-visual-graph-heading">{{ copy.mapHeading }}</h2>
       </div>
       <div class="system-viewport-controls">
         <UTooltip :text="copy.zoomOut">
-          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" @click="zoomBy(0.82)">
+          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" :disabled="scale <= viewportTransform.minScale" @click="zoomBy(0.82)">
             <span aria-hidden="true">−</span>
           </UButton>
         </UTooltip>
         <UTooltip :text="copy.zoomIn">
-          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomIn" @click="zoomBy(1.22)">
+          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomIn" :disabled="scale >= viewportTransform.maxScale" @click="zoomBy(1.22)">
             <span aria-hidden="true">+</span>
           </UButton>
         </UTooltip>
@@ -246,7 +265,7 @@ defineExpose({ focusedNodeId, focusNode })
             :locale="locale"
             :deemphasized="hasSelection && !node.highlighted"
             :tab-index="focusedNodeId === node.id ? 0 : -1"
-            @select="emit('nodeSelected', $event)"
+            @select="selectVisibleNode"
             @focus-node="handleNodeFocus"
             @navigate="handleNodeKeydown"
           />

@@ -3,6 +3,7 @@
 
 :root {
   color-scheme: light;
+  --app-navy: #1c2141;
   --app-bg: #f5f6fc;
   --app-surface-primary: #ffffff;
   --app-surface-secondary: #f8faf8;
@@ -113,16 +114,28 @@ bdi[dir="auto"] {
 .app-page-header__title {
   max-width: 58rem;
   margin: 0;
+  color: var(--app-navy);
   font-size: clamp(1.65rem, 3.2vw, 3.3rem);
   font-weight: 760;
   letter-spacing: -0.035em;
-  line-height: 1.04;
+  line-height: 1.15;
 }
 
 [dir="rtl"] .app-page-header__title {
   letter-spacing: 0;
-  line-height: 1.25;
+  line-height: 1.48;
 }
+
+/* Give unstyled section headings a hierarchy after the CSS reset. */
+:where(main, .home-experience) :where(h2, h3) {
+  color: var(--app-navy);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+:where(main, .home-experience) h2 { font-size: clamp(1.2rem, 1.7vw, 1.55rem); }
+:where(main, .home-experience) h3 { font-size: 1.08rem; }
+:where(main[dir="rtl"], [dir="rtl"] main) :where(h2, h3) { line-height: 1.7; }
 
 .app-page-header__summary {
   max-width: 58rem;
@@ -177,6 +190,15 @@ bdi[dir="auto"] {
   line-height: 1.6;
 }
 
+.app-safety-notice[data-safety-kind="global"]:not(:where(.home-hero *)) {
+  border: 0;
+  border-inline-start: .25rem solid var(--app-accent);
+  border-radius: 0;
+  background: var(--app-surface-secondary);
+}
+.app-safety-notice[data-safety-kind="global"]:not(:where(.home-hero *)) [data-slot="description"] { color: var(--app-text); }
+html[lang="fa"] .app-safety-notice [data-slot="description"] { line-height: 1.85; }
+
 .app-evidence-badge {
   border-color: var(--app-border-strong);
   color: var(--app-text-secondary);
@@ -209,8 +231,11 @@ bdi[dir="auto"] {
   }
 
   .app-page-header__title {
-    font-size: clamp(2rem, 10vw, 3rem);
+    font-size: clamp(1.65rem, 7.5vw, 2.3rem);
+    overflow-wrap: anywhere;
   }
+
+  .app-panel__content { padding: var(--app-space-4); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,5 +263,10 @@ bdi[dir="auto"] {
 }
 html[lang="fa"] body { line-height: 1.85; }
 .app-page-header__title { text-wrap: balance; }
-[dir="rtl"] .app-page-header__title { line-height: 1.48; }
-#context-evidence-title, #behaviour-evidence-title, .system-graph-node { scroll-margin: 1rem; }
+#context-evidence-title, #behaviour-evidence-title {
+  font-size: 1.125rem;
+  margin-block: .45rem;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 1rem min(35vh, 15rem);
+}
+.system-graph-node, #system-semantic-heading { scroll-margin: 1rem; }

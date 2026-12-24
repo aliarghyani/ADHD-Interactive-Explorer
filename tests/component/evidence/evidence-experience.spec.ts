@@ -38,6 +38,12 @@ describe('WP-11 Evidence / Sources components', () => {
     expect(wrapper.text()).toContain('EVID_SLEEP_CONTEXT')
     await wrapper.get('select').setValue('Limited')
     expect(wrapper.findAll('.evidence-card')).toHaveLength(0)
+    await wrapper.get('select').setValue('all')
+    await wrapper.setProps({ initialQuery: 'EVID_WORKING_MEMORY' })
+    expect(wrapper.findAll('.evidence-card')).toHaveLength(1)
+    expect(wrapper.text()).toContain('EVID_WORKING_MEMORY')
+    await wrapper.setProps({ initialQuery: '' })
+    expect(wrapper.findAll('.evidence-card')).toHaveLength(23)
   })
 
   it('renders limitations before structured sources and preserves bidi fields', () => {

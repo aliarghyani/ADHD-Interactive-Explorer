@@ -35,10 +35,15 @@ function safetyParts(): string[] {
           </template>
         </AppPageHeader>
 
-        <NuxtLink class="hero-action" :to="'/' + locale + '/map/REG2'" :prefetch="false">
-          {{ locale === 'fa' ? 'حافظهٔ کاری روی نقشه' : 'Explore working memory' }}
-          <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span>
-        </NuxtLink>
+        <div class="hero-actions">
+          <NuxtLink class="hero-action" :to="'/' + locale + '/map/REG2'" :prefetch="false">
+            {{ locale === 'fa' ? 'حافظهٔ کاری روی نقشه' : 'Explore working memory' }}
+            <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span>
+          </NuxtLink>
+          <NuxtLink class="hero-behaviours" :to="`/${locale}/behaviours`" :prefetch="false">
+            {{ locale === 'fa' ? 'از یک رفتار شروع کنید' : 'Start with a behaviour' }}
+          </NuxtLink>
+        </div>
       </div>
       <LibraryExample :locale="locale" />
       <SafetyNotice :text="safetyText" kind="global">
@@ -218,6 +223,11 @@ function safetyParts(): string[] {
   font-size: clamp(2rem, 4vw, 4rem);
 }
 .home-hero :deep(.app-page-header__title bdi) { color: #80ebda; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.25rem; margin-top: 1.3rem; }
+.hero-actions a:focus-visible { outline-color: #ffbd71; }
+.hero-behaviours { color: #e4e6f8; padding-block: .6rem; font-weight: 700; text-decoration: underline; }
+.hero-behaviours:hover { color: var(--app-accent-strong); }
+.hero-action:hover { background: #adf5e8; }
 .hero-action {
   display: inline-flex;
   gap: 1rem;
@@ -226,7 +236,6 @@ function safetyParts(): string[] {
   border-radius: 2rem;
   color: #092621;
   font-weight: 700;
-  margin-top: 1.3rem;
 }
 .home-hero :deep(.app-safety-notice), .home-safety-boundaries { grid-column: 1 / -1; }
 .home-hero :deep(.app-safety-notice) { background: #191c32; border-color: #676793; }

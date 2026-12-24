@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { EvidenceLevel } from '../../../domain'
 import type { EvidenceCopy } from '../../../features/evidence/copy'
 import { evidenceDisplayName, readableEvidenceContext, type EvidenceIndexItem } from '../../../features/evidence/model'
@@ -9,7 +9,14 @@ import EvidenceBadge from '../ui/EvidenceBadge.vue'
 import SafetyNotice from '../ui/SafetyNotice.vue'
 
 const props = defineProps<{ locale: 'en' | 'fa', records: readonly EvidenceIndexItem[], copy: EvidenceCopy, safetyText: string, initialQuery?: string }>()
-const query = ref(props.initialQuery ?? '')
+// Static HTML contains the unfiltered index. Apply the URL after mount and
+// follow source changes when navigation reuses this page.
+const query = ref('')
+function syncSource() {
+  query.value = props.initialQuery ?? ''
+}
+onMounted(syncSource)
+watch(() => props.initialQuery, syncSource)
 const selectedLevel = ref<'all' | EvidenceLevel>('all')
 const levels: readonly EvidenceLevel[] = ['Clinical', 'Strong', 'Moderate', 'Limited']
 
