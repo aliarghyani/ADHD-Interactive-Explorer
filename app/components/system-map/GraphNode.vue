@@ -28,7 +28,7 @@ const evidenceLabel = computed(() => token.value.fixedEvidenceLabel
 const ariaLabel = computed(() => [
   props.node.label,
   categoryLabel.value,
-  secondaryLabel.value,
+  secondaryLabel.value === categoryLabel.value ? null : secondaryLabel.value,
   token.value.showEvidenceOnNode ? evidenceLabel.value : null,
   props.node.id,
 ].filter(Boolean).join(', '))

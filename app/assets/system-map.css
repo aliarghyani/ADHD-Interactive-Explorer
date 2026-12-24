@@ -155,6 +155,7 @@
   cursor: pointer;
 }
 .system-viewport-controls .system-reset-button { min-width: auto; padding-inline: 0.9rem; color: var(--app-accent-strong); }
+.system-viewport-controls button[aria-disabled="true"] { cursor: not-allowed; opacity: .65; }
 
 .system-graph-viewport {
   width: 100%;

@@ -102,7 +102,8 @@ watch(() => props.model.selectedNodeId, (id) => {
   // History may change selection while focus still belongs to the old node.
   // Semantic navigation must keep focus outside the visual renderer.
   if (viewport.value?.contains(document.activeElement)) {
-    if (focusedNodeId.value !== id) void focusNode(id)
+    if (focusedNodeId.value === id) revealNode(id)
+    else void focusNode(id)
   } else {
     centerNode(id)
   }
@@ -133,7 +134,9 @@ function resetView() {
 }
 
 function zoomBy(factor: number) {
-  scale.value = Math.min(props.viewportTransform.maxScale, Math.max(props.viewportTransform.minScale, scale.value * factor))
+  const nextScale = Math.min(props.viewportTransform.maxScale, Math.max(props.viewportTransform.minScale, scale.value * factor))
+  if (nextScale === scale.value) return
+  scale.value = nextScale
   void nextTick(() => centerNode(props.model.selectedNodeId ?? focusedNodeId.value))
 }
 
@@ -197,12 +200,12 @@ defineExpose({ focusedNodeId, focusNode })
       </div>
       <div class="system-viewport-controls">
         <UTooltip :text="copy.zoomOut">
-          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" :disabled="scale <= viewportTransform.minScale" @click="zoomBy(0.82)">
+          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" :aria-disabled="scale <= viewportTransform.minScale" @click="zoomBy(0.82)">
             <span aria-hidden="true">−</span>
           </UButton>
         </UTooltip>
         <UTooltip :text="copy.zoomIn">
-          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomIn" :disabled="scale >= viewportTransform.maxScale" @click="zoomBy(1.22)">
+          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomIn" :aria-disabled="scale >= viewportTransform.maxScale" @click="zoomBy(1.22)">
             <span aria-hidden="true">+</span>
           </UButton>
         </UTooltip>

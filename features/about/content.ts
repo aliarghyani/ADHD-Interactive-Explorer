@@ -62,7 +62,7 @@ const make = (locale: Locale): AboutContent => locale === 'en' ? {
   boundariesTitle: 'چه کارهایی انجام نمی‌دهد', boundaries: ['تشخیص یا غربالگری', 'امتیازدهی علائم یا محاسبه احتمال ADHD', 'پیش‌بینی presentation', 'توصیه درمانی', 'ارزیابی پزشکی شخصی', 'ساخت پروفایل ADHD یا تاریخچه بالینی شخصی'],
   languageTitle: 'زبان و دسترسی', language: 'محصول مسیرهای کامل انگلیسی و فارسی، خواندن راست‌به‌چپ، پیمایش با صفحه‌کلید، تمرکز دیداری، ساختار معنایی صفحه و جایگزین‌هایی برای تفسیر فضایی نمودار فراهم می‌کند.',
   stateTitle: 'کاوش، پرونده نیست', state: 'معماری فعلی محصول، پروفایل ADHD، تاریخچه Behaviour، پروفایل Context، presentation استنباط‌شده یا پرونده بالینی شخصی ایجاد نمی‌کند. این یک واقعیت محدود درباره پیاده‌سازی است، نه ادعایی کلی درباره همه جنبه‌های استقرار یا سیاست داده.',
-  disclaimerTitle: 'مرز آموزشی', supportingTitle: 'بیشتر بدانید', methodologyLink: 'این مدل چگونه کار می‌کند', presentationsLink: 'اصطلاحات presentation و ADD تاریخی',
+  disclaimerTitle: 'مرز آموزشی', supportingTitle: 'بیشتر بدانید', methodologyLink: 'این مدل چگونه کار می‌کند', presentationsLink: 'نمودهای بالینی و اصطلاح تاریخی ADD',
 }
 
 export const aboutContent: Readonly<Record<Locale, AboutContent>> = Object.freeze({ en: make('en'), fa: make('fa') })

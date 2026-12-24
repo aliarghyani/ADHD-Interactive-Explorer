@@ -12,6 +12,45 @@ async function expectInsideGraph(node: Locator) {
 }
 
 for (const locale of ['en', 'fa']) {
+  test(`${locale} reveals a previously focused history target and retains zoom focus at both limits`, async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    await page.goto(`/${locale}/map/BEH1`)
+    const first = page.locator('[data-node-id="BEH1"]')
+    const second = page.locator('[data-node-id="BEH2"]')
+    const viewport = page.getByTestId('system-visual-graph')
+    await viewport.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await second.click()
+    await expect(second).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.press('ArrowLeft')
+    await expect(first).toBeFocused()
+    await viewport.evaluate(el => { el.scrollLeft = el.scrollWidth })
+    await expect(first).not.toBeInViewport()
+    await page.goBack()
+    await expect(first).toHaveAttribute('aria-pressed', 'true')
+    await expect(first).toBeFocused()
+    await expectInsideGraph(first)
+    const category = locale === 'fa' ? 'رفتار مشاهده‌پذیر' : 'Observable behaviour'
+    await expect(first).toHaveAccessibleName(new RegExp(`^[^,]+, ${category}, BEH1$`))
+
+    const controls = page.locator('.system-viewport-controls button')
+    const out = controls.first()
+    const inside = controls.nth(1)
+    await out.focus()
+    await page.keyboard.press('Enter')
+    await expect(out).toBeDisabled()
+    await expect(out).toBeFocused()
+    const width = await first.evaluate(el => el.getBoundingClientRect().width)
+    await page.keyboard.press('Space')
+    await expect(out).toBeFocused()
+    expect(await first.evaluate(el => el.getBoundingClientRect().width)).toBe(width)
+    await page.keyboard.press('Tab')
+    await expect(inside).toBeFocused()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Enter')
+    await expect(inside).toBeDisabled()
+    await expect(inside).toBeFocused()
+    await expectInsideGraph(first)
+  })
+
   test(`${locale} keeps selection visible on reset, resize and history`, async ({ page }) => {
     await page.goto(`/${locale}/map/BEH1`)
     const selected = page.locator('[data-node-id="BEH1"]')
