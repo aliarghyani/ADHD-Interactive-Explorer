@@ -92,6 +92,6 @@ export function buildEvidenceDetail(
 
 export function safeEvidenceReturnTarget(value: unknown, locale: Locale): string | null {
   if (typeof value !== 'string' || !value.startsWith(`/${locale}/`)) return null
-  return [`/${locale}/behaviours`, `/${locale}/context`, `/${locale}/presentations`, `/${locale}/map`]
-    .some((prefix) => value === prefix || value.startsWith(`${prefix}/`) || value.startsWith(`${prefix}?`)) ? value : null
+  const [path] = value.slice(locale.length + 2).split(/[?#]/, 1)
+  return /^(map|behaviours|context|presentations)(\/[A-Z][A-Z0-9_]+)?\/?$/.test(path ?? '') ? value : null
 }

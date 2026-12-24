@@ -67,6 +67,25 @@ describe('WP-11 Evidence / Sources model', () => {
     expect(safeEvidenceReturnTarget('https://example.com', 'en')).toBeNull()
     expect(safeEvidenceReturnTarget('/en/evidence', 'en')).toBeNull()
     expect(safeEvidenceReturnTarget('/fa/map/BEH1', 'en')).toBeNull()
+    expect(safeEvidenceReturnTarget(['/en/map/REG3', '/en/context/CTX2'], 'en')).toBeNull()
+  })
+
+  it.each([
+    '/fa/map/REG3',
+    '/fa/behaviours/BEH1?pathway=PATH_BEH1_STRESS#steps',
+    '/fa/context/CTX2?state=demanding',
+    '/fa/presentations/PRESENTATION_COMBINED',
+    '/fa/behaviours',
+  ])('preserves the valid origin %s', (origin) => {
+    expect(safeEvidenceReturnTarget(origin, 'fa')).toBe(origin)
+  })
+
+  it.each([
+    undefined, null, '', '//example.org', 'https://example.org/en/map',
+    '/xx/map/REG3', '/en/map/../about', '/en/map/%2e%2e/about', '/en/map//example.org',
+    '/en/map/REG3/extra', '/en/map/beh1', '/en/spike/map', '/en/methodology',
+  ])('rejects invalid return context %j', (origin) => {
+    expect(safeEvidenceReturnTarget(origin, 'en')).toBeNull()
   })
 
   it('prerenders every meaningful standalone record in both locales', () => {

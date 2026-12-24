@@ -1,54 +1,44 @@
 # ADHD Interactive Explorer
 
-The repository is at **Stage 11, WP-01: Project Foundation**. This work package establishes the Nuxt application shell and delivery toolchain only; production ADHD knowledge, graph architecture, product features, safety content, and visual grammar are intentionally not implemented yet.
+ADHD Interactive Explorer is a bilingual educational application. It explores ADHD-related concepts and research through the System Map, Behaviour Explorer, Context and Feedback, formal presentations, and Evidence and Sources. Home, Methodology, and About explain how to use the model and where interpretation stops. The app provides education and evidence context. It does not diagnose ADHD or offer individualized medical advice.
 
-## Runtime and package manager
+## Development
 
-- Node.js `22.19.0` (see `.node-version`)
-- pnpm `9.12.1` (pinned by `packageManager`)
-- Nuxt `4.5.2`
-- Vue `3.5.43`
-- TypeScript `5.9.3`
-
-Enable Corepack before the first install if pnpm is not already available:
+Use Node.js `>=22.19.0 <23` (see `.node-version`) and pnpm `9.12.1`. The app uses Nuxt 4.5.2, Vue 3.5.43, Nuxt UI 4.11.1, Nuxt i18n 10.6.0, and TypeScript 5.9.3.
 
 ```sh
-corepack enable
 pnpm install --frozen-lockfile
+pnpm dev
+pnpm typecheck
+pnpm lint
+pnpm test
 ```
 
-## Commands
+Reuse installed dependencies when available. `/en` and `/fa` are the English LTR and Persian RTL entry points. `/` redirects to `/en`. Locale switching preserves canonical entity IDs. The System Map includes a semantic relationship browser, keyboard navigation, and a focused path for narrow screens. The shell and feature interactions support focus management, bidirectional text isolation, and reduced motion.
 
-```sh
-pnpm dev          # local development server
-pnpm typecheck    # Nuxt/Vue TypeScript validation
-pnpm lint         # ESLint flat-config validation
-pnpm test         # Vitest unit and component tests
-pnpm build        # production build
-pnpm generate     # static prerender output
-pnpm test:e2e     # Playwright Chromium smoke tests
+## Knowledge and architecture
+
+- [Knowledge contract](knowledge/README.md) explains the approved Markdown input, Git-versioned production JSON in `knowledge/source/`, and validation workflow. Run `pnpm knowledge:validate` and `pnpm test:contract` to check the data and negative cases. `pnpm knowledge:ingest` writes source JSON from the approved pack.
+- [Domain query layer](domain/README.md) exposes the read-only `KnowledgeRepository` to feature models in `features/`. Canonical IDs connect routes, concepts, citations, and safety text. Shared localization and safety logic resolve the corresponding records.
+- The desktop map uses HTML controls and SVG with versioned geometry. ELK runs offline for the production layout and the historical experiment. Use `pnpm layout:validate` to check the committed geometry.
+- Nuxt prerenders product pages, then the browser hydrates their interactive components. See [static release contract](deployment/README.md) for generation, verification, and hosting.
+
+## Experimental Spike
+
+To open the historical Spike at `/en/spike/map/BEH1` or `/fa/spike/map/BEH1`, opt into the development server. To run its locale-switch test, stop any existing server on port 3000 and use the same opt-in with Playwright.
+
+```powershell
+$env:ADHD_ENABLE_SPIKE = '1'
+pnpm dev
+# In a clean terminal, with the development server stopped:
+$env:ADHD_ENABLE_SPIKE = '1'
+pnpm test:e2e tests/e2e/wp05-localization.spec.ts
 ```
 
-Playwright requires its browser once per machine:
+For a POSIX shell, prefix either command with `ADHD_ENABLE_SPIKE=1`. The opt-in applies to Nuxt development mode. Production builds omit the experimental page from the router and static output. Old localized Spike map URLs recover to the product map in the same language. [Spike evaluation](VALIDATION_SPIKE_EVALUATION.md) records the historical findings.
 
-```sh
-pnpm exec playwright install chromium
-```
+## Release and acceptance
 
-## Foundation routes
+`pnpm generate` creates `.output/public`. Run `pnpm release:artifact` to verify the canonical routes, reject Spike output, and generate the release manifest. Serve the result with `pnpm release:serve`. The full CI-style gate, `pnpm release:verify`, includes a frozen dependency install. The [static release contract](deployment/README.md) describes the checks and provides a static Playwright command.
 
-- `/en` — English, left-to-right shell
-- `/fa` — Persian, right-to-left shell
-- `/` — redirects to `/en`
-
-The locale switch keeps routing explicit and changes the document `lang` and `dir` attributes. Generic shell strings are managed by the Nuxt i18n integration under `i18n/locales/`.
-
-## Validation spike isolation
-
-The completed architecture spike remains available under `/en/spike/map` and `/fa/spike/map` as experimental evidence. Its domain fixture, renderer, and styles are isolated from the WP-01 production shell. `elkjs@0.12.0` remains a dev-only dependency used solely by the spike's offline layout script; production browser code does not import it.
-
-See [VALIDATION_SPIKE_EVALUATION.md](./VALIDATION_SPIKE_EVALUATION.md) for the frozen spike recommendation.
-
-## Not implemented in WP-01
-
-WP-01 does not include production knowledge schemas or fixtures, graph read models or selectors, graph rendering, state management, product layouts, System Map, feature pages, safety/editorial features, analytics, backend services, authentication, or persistence. Those belong to later bounded work packages.
+Phase 1 features and the static release path are implemented. WP-13 automated checks cover keyboard and focus behavior, RTL, reduced motion, and selected axe scans. WP-14A covers the critical functional journeys. Tracked review screenshots provide visual evidence for manual review. Owner acceptance for WP-13 and WP-14, approval of visual baselines, and production host verification remain pending.

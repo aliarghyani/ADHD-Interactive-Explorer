@@ -35,6 +35,7 @@ try {
   if (!jsFiles.length || !cssFiles.length) errors.push('Missing fingerprinted JavaScript or CSS')
   if (!artifactFiles.includes('200.html') || !artifactFiles.includes('404.html')) errors.push('Missing static fallback document')
   for (const file of artifactFiles) {
+    if (/^(?:en\/|fa\/)?spike(?:\/|\.|$)/i.test(file)) errors.push(`Unexpected Spike artifact file: ${file}`)
     if (/\.(?:map|ts|vue|spec\.[cm]?js)$/.test(file) || /(^|\/)(?:node_modules|tests|knowledge|\.env)(\/|$)/.test(file)) errors.push(`Unexpected artifact file: ${file}`)
   }
   const manifest = JSON.parse(await read('knowledge/source/manifest.json'))
