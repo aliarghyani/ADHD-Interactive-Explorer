@@ -171,6 +171,7 @@ export function buildContextDetail(
     ...repository.getRelatedRegulation(contextNode.id).curatedContentMappings,
   ].map((node) => node.id))
 
+  const arrow = locale === 'fa' ? '←' : '→'
   const mappings = repository.getContextMappings(contextNode.id).map((mapping) => {
     if (!relatedRegulationIds.has(mapping.regulationId)) {
       throw new TypeError(`Context mapping ${mapping.id} is inconsistent with Context domain relationships`)
@@ -194,7 +195,7 @@ export function buildContextDetail(
       behaviour,
       contextEvidence: Object.freeze({
         id: `edge:${contextEdge.id}`,
-        label: `${contextConcept.label} → ${regulation.label}`,
+        label: `${contextConcept.label} ${arrow} ${regulation.label}`,
         edgeId: contextEdge.id,
         relationshipType: contextEdge.relationshipType,
         relationshipLimitation: contextEdge.limitation,
@@ -202,7 +203,7 @@ export function buildContextDetail(
       }),
       behaviourEvidence: Object.freeze({
         id: `edge:${behaviourEdge.id}`,
-        label: `${regulation.label} → ${behaviour.label}`,
+        label: `${regulation.label} ${arrow} ${behaviour.label}`,
         edgeId: behaviourEdge.id,
         relationshipType: behaviourEdge.relationshipType,
         relationshipLimitation: behaviourEdge.limitation,

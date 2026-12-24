@@ -36,7 +36,11 @@ function isCurrent(item: HomeNavigationItem): boolean {
 
     <header class="app-shell__header">
       <NuxtLink class="app-shell__brand" :to="`/${locale}`" :prefetch="false">
-        <span class="app-shell__mark" aria-hidden="true">A</span>
+        <svg class="app-shell__mark" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6">
+          <ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(42 18 18)" />
+          <ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(-42 18 18)" />
+          <circle cx="18" cy="18" r="2" fill="currentColor" />
+        </svg>
         <span><BidiIsolation direction="ltr">ADHD</BidiIsolation> {{ productName }}</span>
       </NuxtLink>
 
@@ -138,9 +142,7 @@ function isCurrent(item: HomeNavigationItem): boolean {
   width: 2rem;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid var(--app-accent);
-  border-radius: 50%;
-  background: var(--app-accent-soft);
+  padding: 2px;
   color: var(--app-accent-strong);
   font-family: var(--app-font-mono);
 }
@@ -274,5 +276,24 @@ function isCurrent(item: HomeNavigationItem): boolean {
 
   .app-shell__footer { grid-template-columns: 1fr; }
   .app-shell__footer nav { justify-content: flex-start; }
+}
+
+.app-shell__header { border-bottom: 1px solid var(--app-border); }
+.app-shell__status--live { display: none; }
+.app-shell__locale-link { border-radius: 2rem; }
+.app-shell__nav-link { border-radius: 2rem; padding-inline: .62rem; }
+@media (max-width: 74rem) {
+  .app-shell__header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem;
+    padding-block: .6rem;
+  }
+  .app-shell__utilities { display: contents; }
+  .app-shell__nav { grid-column: 1 / -1; overflow-x: auto; min-width: 0; scrollbar-width: thin; padding: 4px; }
+  .app-shell__nav ul { width: max-content; flex-wrap: nowrap; gap: .25rem; }
+  .app-shell__locale-link { grid-column: 2; grid-row: 1; }
+  .app-shell__brand { gap: .4rem; font-size: .94rem; }
 }
 </style>

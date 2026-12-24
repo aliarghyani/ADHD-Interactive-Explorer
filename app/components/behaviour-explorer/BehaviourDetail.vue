@@ -109,7 +109,7 @@ async function toggleEvidence(entry: EvidencePreview, event: MouseEvent): Promis
 async function closeEvidence(): Promise<void> {
   openEvidenceId.value = null
   await nextTick()
-  evidenceTrigger.value?.focus({ preventScroll: true })
+  evidenceTrigger.value?.focus()
 }
 
 function setDisclosure(section: string, event: Event): void {

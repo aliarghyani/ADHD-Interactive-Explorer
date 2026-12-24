@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LibraryExample from './LibraryExample.vue'
 import type { HomeContent } from '../../../features/home/home-content'
 import AppPageHeader from '../ui/AppPageHeader.vue'
 import AppPanel from '../ui/AppPanel.vue'
@@ -20,19 +21,26 @@ function safetyParts(): string[] {
 <template>
   <div class="home-experience">
     <AppPanel as="section" class="home-hero" labelledby="home-title">
-      <AppPageHeader
-        heading-id="home-title"
-        :kicker="content.hero.kicker"
-        :title="`${content.hero.titleBefore} ADHD ${content.hero.titleAfter}`"
-        :summary="content.hero.summary"
-      >
-        <template #title>
-          {{ content.hero.titleBefore }}
-          <BidiIsolation direction="ltr">ADHD</BidiIsolation>
-          {{ content.hero.titleAfter }}
-        </template>
-      </AppPageHeader>
+      <div class="hero-copy">
+        <AppPageHeader
+          heading-id="home-title"
+          :kicker="content.hero.kicker"
+          :title="`${content.hero.titleBefore} ADHD ${content.hero.titleAfter}`"
+          :summary="content.hero.summary"
+        >
+          <template #title>
+            {{ content.hero.titleBefore }}
+            <BidiIsolation direction="ltr">ADHD</BidiIsolation>
+            {{ content.hero.titleAfter }}
+          </template>
+        </AppPageHeader>
 
+        <NuxtLink class="hero-action" :to="'/' + locale + '/map/REG2'" :prefetch="false">
+          {{ locale === 'fa' ? 'حافظهٔ کاری روی نقشه' : 'Explore working memory' }}
+          <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span>
+        </NuxtLink>
+      </div>
+      <LibraryExample :locale="locale" />
       <SafetyNotice :text="safetyText" kind="global">
         <template v-for="(part, index) in safetyParts()" :key="`${part}-${index}`">
           <BidiIsolation v-if="part === 'ADHD'" direction="ltr">ADHD</BidiIsolation>
@@ -187,28 +195,45 @@ function safetyParts(): string[] {
   gap: clamp(4rem, 9vw, 7.5rem);
 }
 
-.home-hero {
-  overflow: hidden;
-  box-shadow: var(--app-shadow-md);
-}
 
+.home-hero {
+  --app-text: #f9f8ff;
+  --app-text-secondary: #c8c9df;
+  --app-accent-strong: #75ead5;
+  --app-surface-secondary: #191c32;
+  --app-border: #393c59;
+  color: var(--app-text);
+  background: #0b0c19;
+  overflow: hidden;
+}
 .home-hero :deep(.app-panel__content) {
   display: grid;
-  gap: var(--app-space-6);
-  padding: clamp(2rem, 6vw, 5rem);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--app-accent-soft) 55%, transparent), transparent 50%),
-    var(--app-surface-primary);
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 5%;
+  padding: clamp(1.1rem, 4vw, 4rem);
 }
-
-[dir="rtl"] .home-hero :deep(.app-panel__content) {
-  background:
-    linear-gradient(-90deg, color-mix(in srgb, var(--app-accent-soft) 55%, transparent), transparent 50%),
-    var(--app-surface-primary);
+.home-hero :deep(.app-page-header__title) {
+  color: #fafaff;
+  font-size: clamp(2rem, 4vw, 4rem);
 }
-
-.home-hero :deep(.app-safety-notice) {
-  max-width: 58rem;
+.home-hero :deep(.app-page-header__title bdi) { color: #80ebda; }
+.hero-action {
+  display: inline-flex;
+  gap: 1rem;
+  padding: .65rem 1.2rem;
+  background: #76ead7;
+  border-radius: 2rem;
+  color: #092621;
+  font-weight: 700;
+  margin-top: 1.3rem;
+}
+.home-hero :deep(.app-safety-notice), .home-safety-boundaries { grid-column: 1 / -1; }
+.home-hero :deep(.app-safety-notice) { background: #191c32; border-color: #676793; }
+.home-hero :deep(.app-safety-notice [data-slot="description"]) { color: #e4e6f8; }
+@media (max-width: 52rem) {
+  .home-hero :deep(.app-panel__content) { grid-template-columns: minmax(0, 1fr); }
+  .home-hero :deep(.app-page-header__title) { font-size: 1.75rem; }
 }
 
 .home-safety-boundaries {

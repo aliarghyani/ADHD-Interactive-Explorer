@@ -15,7 +15,7 @@ const DesktopSystemMap = defineAsyncComponent(
   () => import('../../../components/system-map/DesktopSystemMap.client.vue'),
 )
 
-definePageMeta({ i18n: false, key: 'system-map' })
+definePageMeta({ i18n: false, key: 'system-map', scrollToTop: (to, from) => to.name !== from.name })
 
 const route = useRoute()
 const currentLocale = computed<Locale>(() => route.params.locale === 'fa' ? 'fa' : 'en')

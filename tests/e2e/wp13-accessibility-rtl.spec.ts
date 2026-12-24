@@ -131,6 +131,7 @@ test.describe('WP-13 accessibility and RTL hardening', () => {
     const behaviourTrigger = page.getByRole('button', { name: 'View relationship evidence' }).first()
     await behaviourTrigger.click()
     await expect(page.locator('#behaviour-evidence-title')).toBeFocused()
+    await expect(page.locator('#behaviour-evidence-title')).toBeInViewport({ ratio: 0.99 })
     await page.getByRole('button', { name: 'Close evidence preview' }).click()
     await expect(behaviourTrigger).toBeFocused()
 

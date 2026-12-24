@@ -76,6 +76,8 @@ const layerBands = computed(() => Object.entries(categoryVisualTokens)
 
 onMounted(() => {
   fitToGraph()
+  // Center the internal viewport without moving the surrounding document.
+  void nextTick(() => centerNode(props.model.selectedNodeId ?? firstFocusableNodeId()))
   resizeObserver = new ResizeObserver((entries) => {
     const width = entries[0]?.contentRect.width
     if (width && Math.abs(width - lastMeasuredWidth) >= 1) fitToGraph(false, width)
@@ -100,19 +102,29 @@ function fitToGraph(resetScroll = false, measuredWidth?: number) {
   const availableWidth = Math.max(1, width - props.viewportTransform.padding * 2)
   const nextScale = Math.min(
     props.viewportTransform.maxScale,
-    Math.max(props.viewportTransform.minScale, availableWidth / props.layout.graphBounds.width),
+    Math.max(0.65, props.viewportTransform.minScale, availableWidth / props.layout.graphBounds.width),
   )
   if (Math.abs(nextScale - scale.value) >= 0.001) scale.value = nextScale
   if (resetScroll && viewport.value) viewport.value.scrollTo({ top: 0, left: 0 })
 }
 
+function centerNode(id: CanonicalNodeId | null) {
+  const box = viewport.value
+  const node = id && geometry.get(id)
+  if (!box || !node) return
+  box.scrollLeft = (node.x + node.width / 2) * scale.value - box.clientWidth / 2
+  box.scrollTop = (node.y + node.height / 2) * scale.value - box.clientHeight / 2
+}
+
 function resetView() {
   fitToGraph(true)
+  void nextTick(() => centerNode(firstFocusableNodeId()))
   emit('resetRequested')
 }
 
 function zoomBy(factor: number) {
   scale.value = Math.min(props.viewportTransform.maxScale, Math.max(props.viewportTransform.minScale, scale.value * factor))
+  void nextTick(() => centerNode(props.model.selectedNodeId ?? focusedNodeId.value))
 }
 
 function graphNodeElement(nodeId: CanonicalNodeId): HTMLElement | undefined {
@@ -127,7 +139,9 @@ async function focusNode(nodeId: CanonicalNodeId | null = props.model.selectedNo
   if (!targetId) return
   focusedNodeId.value = targetId
   await nextTick()
-  graphNodeElement(targetId)?.focus({ preventScroll: true })
+  const target = graphNodeElement(targetId)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
 function handleNodeFocus(nodeId: CanonicalNodeId): void {
@@ -156,7 +170,7 @@ defineExpose({ focusedNodeId, focusNode })
 </script>
 
 <template>
-  <section class="system-visual-graph" aria-labelledby="system-visual-graph-heading" aria-describedby="system-visual-graph-description system-visual-graph-instructions">
+  <div role="group" class="system-visual-graph" aria-labelledby="system-visual-graph-heading" aria-describedby="system-visual-graph-description system-visual-graph-instructions">
     <header class="system-graph-toolbar">
       <div>
         <p class="system-map-eyebrow">{{ copy.explanatoryNetwork }}</p>
@@ -239,5 +253,5 @@ defineExpose({ focusedNodeId, focusNode })
         </div>
       </div>
     </div>
-  </section>
+  </div>
 </template>

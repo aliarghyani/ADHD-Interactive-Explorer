@@ -3,7 +3,7 @@
 
 :root {
   color-scheme: light;
-  --app-bg: #f4f6f3;
+  --app-bg: #f5f6fc;
   --app-surface-primary: #ffffff;
   --app-surface-secondary: #f8faf8;
   --app-surface-quiet: #eef3f0;
@@ -16,8 +16,8 @@
   --app-accent-strong: #115e59;
   --app-accent-soft: #dcefeb;
   --app-focus: #b45309;
-  --app-safety-bg: #fff8e8;
-  --app-safety-border: #c9831b;
+  --app-safety-bg: #f4f3ff;
+  --app-safety-border: #8872c6;
   --app-radius-sm: 0.55rem;
   --app-radius-md: 0.85rem;
   --app-radius-lg: 1.15rem;
@@ -32,8 +32,8 @@
   --app-space-7: 3rem;
   --app-motion-fast: 120ms;
   --app-motion-standard: 180ms;
-  --app-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --app-font-fa: Tahoma, "Segoe UI", Arial, sans-serif;
+  --app-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --app-font-fa: Shabnam, Tahoma, "Segoe UI", Arial, sans-serif;
   --app-font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-family: var(--app-font-sans);
 }
@@ -113,7 +113,7 @@ bdi[dir="auto"] {
 .app-page-header__title {
   max-width: 58rem;
   margin: 0;
-  font-size: clamp(2.1rem, 4vw, 4.25rem);
+  font-size: clamp(1.65rem, 3.2vw, 3.3rem);
   font-weight: 760;
   letter-spacing: -0.035em;
   line-height: 1.04;
@@ -172,7 +172,7 @@ bdi[dir="auto"] {
 }
 
 .app-safety-notice [data-slot="description"] {
-  color: #5f461c;
+  color: #423964;
   font-size: 0.94rem;
   line-height: 1.6;
 }
@@ -223,3 +223,20 @@ bdi[dir="auto"] {
     animation-iteration-count: 1 !important;
   }
 }
+
+@font-face {
+  font-family: Shabnam;
+  src: url('/fonts/Shabnam.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Shabnam;
+  src: url('/fonts/Shabnam-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+html[lang="fa"] body { line-height: 1.85; }
+.app-page-header__title { text-wrap: balance; }
+[dir="rtl"] .app-page-header__title { line-height: 1.48; }
+#context-evidence-title, #behaviour-evidence-title, .system-graph-node { scroll-margin: 1rem; }
