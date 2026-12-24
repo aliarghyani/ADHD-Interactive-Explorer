@@ -229,9 +229,10 @@
   z-index: 3;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 6px;
+  gap: 0;
+  line-height: 1.15;
   align-content: center;
-  padding: 13px 16px;
+  padding: 2px 14px;
   border: 3px solid #465065;
   background: white;
   color: var(--system-ink);
@@ -240,11 +241,12 @@
   box-shadow: 0 7px 0 rgb(32 39 53 / 18%);
   transition: opacity 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
 }
-.system-graph-node strong { align-self: center; font-size: 26px; line-height: 1.1; overflow-wrap: anywhere; }
+.system-graph-node strong { align-self: center; font-size: 24px; line-height: 1.18; overflow-wrap: anywhere; }
 .system-node-category { color: #424c5e; font-size: 15px; font-weight: 800; }
 .system-node-meta { display: flex; align-items: end; justify-content: space-between; gap: 8px; font-size: 14px; }
-.system-evidence-badge { padding: 2px 7px; border: 1px solid currentcolor; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.system-evidence-badge { padding: 2px 7px; border: 1px solid currentcolor; border-radius: 999px; font-size: 15px; font-weight: 800; }
 .system-graph-node.category-clinical-anchor { border: 7px double #343b48; border-radius: 999px; background: var(--system-clinical); }
+.system-graph-node.category-clinical-anchor strong { line-height: 1.06; }
 .system-graph-node.category-context { border-radius: 26px 4px 26px 26px; background: var(--system-context); }
 .system-graph-node.category-context::before { content: ""; position: absolute; top: -3px; right: -3px; width: 34px; height: 34px; border-left: 3px solid #465065; border-bottom: 3px solid #465065; background: #faf5e5; }
 [dir="rtl"] .system-graph-node.category-context::before { right: auto; left: -3px; border-right: 3px solid #465065; border-left: 0; }

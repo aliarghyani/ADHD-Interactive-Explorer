@@ -129,7 +129,7 @@ async function toggleEvidence(entry: ContextEvidencePreview, event: MouseEvent):
 async function closeEvidence(): Promise<void> {
   openEvidenceId.value = null
   await nextTick()
-  evidenceTrigger.value?.focus({ preventScroll: true })
+  evidenceTrigger.value?.focus()
 }
 
 function toggleFeedback(id: string): void {
@@ -224,7 +224,7 @@ function reset(): void {
           @keydown="moveMappingRadio(mapping.id, $event)"
         >
           <span>{{ copy.possibleRelationship }} {{ index + 1 }}</span>
-          <small>{{ mapping.regulation.label }} → {{ mapping.behaviour.label }}</small>
+          <small><bdi>{{ mapping.regulation.label }}</bdi> <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span> <bdi>{{ mapping.behaviour.label }}</bdi></small>
         </button>
       </div>
 
@@ -317,9 +317,9 @@ function reset(): void {
               </div>
               <div>
                 <dt>{{ copy.returningInfluence }}</dt>
-                <dd v-for="relationship in loop.returningRelationships" :key="relationship.id" class="context-feedback__chain" dir="ltr">
+                <dd v-for="relationship in loop.returningRelationships" :key="relationship.id" class="context-feedback__chain" :dir="locale === 'fa' ? 'rtl' : 'ltr'">
                   <bdi :dir="locale === 'fa' ? 'rtl' : 'ltr'">{{ relationship.source.label }}</bdi>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span>
                   <bdi :dir="locale === 'fa' ? 'rtl' : 'ltr'">{{ relationship.target.label }}</bdi>
                   <bdi dir="ltr">{{ relationship.id }}</bdi>
                 </dd>
@@ -670,5 +670,9 @@ function reset(): void {
   .context-disclosure[open] > summary {
     margin-block-end: var(--app-space-3);
   }
+}
+@media (min-width: 52.01rem) {
+  .context-mapping__relationship > span { transform: rotate(-90deg); }
+  [dir="rtl"] .context-mapping__relationship > span { transform: rotate(90deg); }
 }
 </style>

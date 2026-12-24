@@ -20,6 +20,7 @@ const heading = ref<HTMLElement | null>(null)
 
 function focusHeading(): void {
   heading.value?.focus({ preventScroll: true })
+  heading.value?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
 defineExpose({ focusHeading })
