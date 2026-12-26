@@ -21,7 +21,7 @@ defineEmits<{ change: [layer: FilterableLayer, visible: boolean] }>()
       <label
         v-for="layer in allFilterableLayers"
         :key="layer"
-        :class="{ 'is-active': visibleLayers.has(layer) }"
+        :class="[categoryVisualTokens[layer].className, { 'is-active': visibleLayers.has(layer) }]"
         :data-selected="visibleLayers.has(layer)"
       >
         <input

@@ -83,7 +83,7 @@ defineExpose({ focusHeading })
         <h3>{{ copy.selectedConcept }}</h3>
         <strong class="system-selected-concept-label">{{ model.label }}</strong>
         <div class="system-detail-badges">
-          <UBadge color="neutral" variant="subtle">
+          <UBadge color="neutral" variant="subtle" class="system-category" :class="categoryVisualTokens[model.category].className">
             {{ semanticText(categoryVisualTokens[model.category].secondaryLabel, locale) }}
           </UBadge>
           <UBadge color="neutral" variant="outline">
@@ -110,7 +110,7 @@ defineExpose({ focusHeading })
                   <strong>{{ item.label }}</strong>
                   <bdi dir="ltr">{{ item.nodeId }}</bdi>
                 </span>
-                <small>{{ relationshipLabel(item) }} · {{ categoryLabel(item) }}</small>
+                <small>{{ relationshipLabel(item) }} · <span class="system-category" :class="categoryVisualTokens[item.category].className">{{ categoryLabel(item) }}</span></small>
                 <small>{{ relationshipDescription(item) }}</small>
                 <small v-if="item.evidenceIds.length">
                   <strong>{{ item.evidenceIds.length }}</strong> {{ copy.relationshipEvidence }}

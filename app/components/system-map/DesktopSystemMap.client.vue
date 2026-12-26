@@ -6,7 +6,6 @@ import type { FilterableLayer, GraphReadModel } from '../../../features/system-m
 import type { SemanticRelationshipModel } from '../../../features/system-map/semantic-browser'
 import { productionLayout } from '../../../visualization/system-map/layout'
 import AppPanel from '../ui/AppPanel.vue'
-import GraphLegend from './GraphLegend.vue'
 import LayerFilter from './LayerFilter.vue'
 import SemanticRelationshipBrowser from './SemanticRelationshipBrowser.vue'
 import VisualGraph from './VisualGraph.client.vue'
@@ -163,6 +162,5 @@ async function restorePendingGraphFocus(): Promise<void> {
       />
     </div>
 
-    <GraphLegend :locale="locale" :heading="copy.legend" />
   </section>
 </template>

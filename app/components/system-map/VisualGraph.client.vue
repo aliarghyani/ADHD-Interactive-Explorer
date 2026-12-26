@@ -8,6 +8,7 @@ import type { LayoutArtifact, NodeGeometry } from '../../../visualization/system
 import { nodeGeometryById } from '../../../visualization/system-map/layout'
 import { categoryVisualTokens, semanticText } from '../../../visualization/system-map/semantic-tokens'
 import GraphEdgeLayer from './GraphEdgeLayer.vue'
+import GraphLegend from './GraphLegend.vue'
 import GraphNode from './GraphNode.vue'
 import AppIcon from '../ui/AppIcon.vue'
 
@@ -260,6 +261,7 @@ defineExpose({ focusedNodeId, focusNode })
       <div>
         <h2 id="system-visual-graph-heading">{{ copy.mapHeading }}</h2>
       </div>
+      <GraphLegend :locale="locale" :heading="copy.legend" />
       <div class="system-viewport-controls">
         <UTooltip :text="copy.zoomOut">
           <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" :aria-disabled="scale <= viewportTransform.minScale" @click="zoomBy(0.82)">
@@ -285,7 +287,7 @@ defineExpose({ focusedNodeId, focusNode })
     <nav class="system-layer-shortcuts" :aria-label="copy.jumpToLayer" :dir="locale === 'fa' ? 'rtl' : 'ltr'">
       <span>{{ copy.jumpToLayer }}</span>
       <button v-for="layer in layerDestinations" :key="layer.id" type="button" @click="jumpToLayer(layer.id)">
-        <span class="system-layer-dot" :class="layer.token.className" />
+        <span class="system-filter-shape" aria-hidden="true" :class="layer.token.className" />
         {{ semanticText(layer.token.label, locale) }}
       </button>
     </nav>
