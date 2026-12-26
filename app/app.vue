@@ -39,7 +39,7 @@ useHead(() => ({
 </script>
 
 <template>
-  <UApp>
+  <UApp :dir="documentAttributes.dir">
     <AppShell
       :locale="documentLocale"
       :direction="documentAttributes.dir"

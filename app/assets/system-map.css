@@ -105,7 +105,7 @@
 
 .system-map-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 21rem);
   align-items: start;
   gap: 1.25rem;
 }
@@ -120,10 +120,11 @@
 .system-renderer-boundary-shell,
 .system-renderer-boundary { min-width: 0; }
 .system-renderer-boundary { overflow: hidden; box-shadow: var(--app-shadow-md); }
-.system-visual-graph { padding: 1.25rem; }
+.system-visual-graph { padding: 1rem; }
 
 .system-graph-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -146,7 +147,7 @@
   border: 0;
 }
 
-.system-viewport-controls { display: flex; gap: 0.35rem; direction: ltr; }
+.system-viewport-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .system-viewport-controls button,
 .system-icon-button,
 .system-renderer-error button {
@@ -159,12 +160,40 @@
 
 .system-graph-viewport {
   width: 100%;
-  max-height: min(69vh, 50rem);
+  height: clamp(24rem, 62vh, 48rem);
   overflow: auto;
   border: 1px solid var(--app-border);
   border-radius: 0.75rem;
-  background: #fbfcfa;
-  scrollbar-color: #918a7f #ebe7df;
+  background-color: #fafcfc;
+  background-image: radial-gradient(#cbd7d6 0.8px, transparent 0.8px);
+  background-size: 20px 20px;
+  scrollbar-color: #99b4b1 #edf3f2;
+  scrollbar-width: thin;
+  cursor: grab;
+}
+
+.system-graph-viewport.is-dragging { cursor: grabbing; user-select: none; }
+.system-layer-shortcuts { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-block: -.35rem .75rem; }
+.system-layer-shortcuts > span { font-size: .75rem; color: var(--app-text-muted); margin-inline-end: .4rem; }
+.system-layer-shortcuts button { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .6rem; font-size: .78rem; border: 1px solid var(--app-border); border-radius: .65rem; background: white; cursor: pointer; }
+.system-layer-shortcuts button:hover { border-color: var(--app-accent); background: var(--app-accent-soft); }
+.system-layer-dot { width: .65rem; height: .65rem; border-radius: 50%; border: 1px solid #77847c; }
+.system-layer-dot.category-context { background: var(--system-context); }
+.system-layer-dot.category-regulation { background: var(--system-regulation); }
+.system-layer-dot.category-behaviour { background: var(--system-behaviour); }
+.system-layer-dot.category-pattern { background: var(--system-pattern); }
+.system-layer-dot.category-functional-domain { background: var(--system-function); }
+.system-layer-dot.category-clinical-anchor { background: var(--system-clinical); }
+.system-pan-hint { display: flex; align-items: center; gap: .6rem; color: var(--app-text-muted); font-size: .8rem; margin: .75rem 0 0; }
+.system-fullscreen-toggle { border-radius: .65rem; background: var(--app-accent); color: white; }
+.system-fullscreen-toggle:hover { background: var(--app-accent-strong); }
+.system-fullscreen-error { padding: .75rem; background: var(--app-safety-bg); }
+.system-desktop-experience:fullscreen { padding: 1.25rem; background: var(--app-bg); overflow: auto; }
+.system-desktop-experience:fullscreen .system-map-workspace { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); }
+.system-desktop-experience:fullscreen .system-graph-viewport { height: calc(100dvh - 20rem); min-height: 16rem; }
+.system-desktop-experience:fullscreen .system-layer-filter-panel { margin-bottom: .75rem; }
+@media (max-width: 64rem) {
+  .system-desktop-experience:fullscreen .system-map-workspace { grid-template-columns: minmax(0, 1fr); }
 }
 
 .system-graph-canvas { position: relative; overflow: clip; }

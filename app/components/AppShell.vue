@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HomeNavigationItem } from '../../features/home/home-content'
+import AppIcon from './ui/AppIcon.vue'
 
 const props = defineProps<{
   locale: 'en' | 'fa'
@@ -73,6 +74,7 @@ function isCurrent(item: HomeNavigationItem): boolean {
           :prefetch="false"
           :hreflang="locale === 'en' ? 'fa' : 'en'"
         >
+          <AppIcon name="globe" />
           {{ switchLabel }}
         </NuxtLink>
       </div>
@@ -139,10 +141,13 @@ function isCurrent(item: HomeNavigationItem): boolean {
 
 .app-shell__mark {
   display: grid;
-  width: 2rem;
+  width: 2.65rem;
   aspect-ratio: 1;
   place-items: center;
-  padding: 2px;
+  padding: 7px;
+  border: 1px solid #c9e2dd;
+  border-radius: .85rem;
+  background: #e7f3ef;
   color: var(--app-accent-strong);
   font-family: var(--app-font-mono);
 }
@@ -258,6 +263,6 @@ function isCurrent(item: HomeNavigationItem): boolean {
   .app-shell__locale-link { grid-column: 2; grid-row: 1; }
   .app-shell__brand { gap: .4rem; font-size: .94rem; }
 }
-.app-shell__nav-link--current { box-shadow: inset 0 0 0 1px var(--app-accent); }
+.app-shell__nav-link--current { box-shadow: inset 0 -2px 0 var(--app-accent); }
 .app-shell__locale-link:hover { background: var(--app-accent-soft); }
 </style>

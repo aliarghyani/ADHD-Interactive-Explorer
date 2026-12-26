@@ -1,0 +1,56 @@
+---
+name: adhd-explorer-design
+description: Design, implement, and review the ADHD Interactive Explorer interface in E:/personal/adhd-project. Use for bilingual home, system-map, explorer, evidence, navigation, responsive, icon, and accessibility changes. Preserves the educational scientific model while improving visual hierarchy and interaction.
+---
+
+# ADHD Explorer interface
+
+Read the current implementation and relevant tests before changing a view. Use this skill for this project only. Adapt the task-first workflow of Artemis CRM frontend; do not import its authentication, permissions, business workflows, or visual components.
+
+## Establish the design contract
+
+State the affected user task, routes, locales, breakpoints, interaction states, and acceptance evidence. The owner may authorize a new visual direction; historical audit or release freezes are not permanent restrictions.
+
+- Keep educational claims, knowledge identifiers, evidence levels, and source provenance intact. Interface improvements do not authorize new scientific interpretations.
+- Clinical Anchors remain separate from the explanatory network. Preserve graph category shapes, semantic edge types, qualitative evidence, safety notices, and the many-to-many explanation. Do not invent progress scores, percentages, diagnostic badges, or causal arrows.
+- Preserve canonical routes, source-query filters, safe return links, and browser history. The deployed application is static. Do not introduce a runtime service or external font/icon fetch.
+
+## Trace the relevant view
+
+| Area | Source and contracts |
+| --- | --- |
+| Shell and direction | `app/app.vue`, `app/components/AppShell.vue`; `UApp` direction must match the document, including portaled menus |
+| Shared visual language | `app/assets/main.css`, `app/components/ui`; use existing tokens, `AppPanel`, `AppPageHeader`, `SafetyNotice`, `EvidenceBadge` |
+| Home | `app/components/home/HomeExperience.vue`, `LibraryExample.vue`, `features/home/home-content.ts`; preserve bookmark interaction and four route entries |
+| Desktop map | `DesktopSystemMap.client.vue`, `VisualGraph.client.vue` under `app/components/system-map`, `app/assets/system-map.css`, `features/system-map/copy.ts` |
+| Graph semantics | `features/system-map`, `visualization/system-map`; reviewed geometry in `knowledge/layouts/production-layout.v1.json` is not a styling knob |
+| Mobile map | `FocusedPathNavigator.vue`; preserve its text-first path and deferred desktop renderer |
+| Evidence | `app/components/evidence/EvidenceIndex.vue`, `features/evidence`; search and qualitative level combine, URL source filtering initializes after mount |
+
+Use current graph coverage where available, then directly read stale or uncovered source. Reconcile actual callers and tests rather than assuming a Vue module graph is complete.
+
+## Compose the interface
+
+- Use navy headings, teal actions, soft neutral surfaces, subtle depth, and category-related pastel icon tiles. Give interactive cards hover and focus states; keep explanatory cards quiet.
+- Prefer content-sized sections and clear entry points near the top. Avoid repeated labels, oversized gaps, decorative numbering, and uniform walls of cards. On narrow screens retain readable text and natural wrapping.
+- Use the original local outline icons in `app/assets/icons` through `AppIcon`. Add only task-relevant SVGs to this collection. Nuxt Icon bundles the collection locally with remote provider disabled. Decorative icons are hidden from assistive technology; controls keep textual accessible names.
+- Reuse installed Nuxt UI controls and consult version-matched docs/source for new APIs. `USelect` handles keyboard/typeahead, selection, dismissal, and focus. Maintain a visible label, correct RTL portal direction, clear selected state, and a touch target of at least 44px.
+- Keep scientific English strings and identifiers isolated with `lang`, `dir`, or `bdi`; Persian interface copy follows RTL. Never mirror scientific graph coordinates or directionality to match the interface.
+
+## Map interaction contract
+
+The initial viewport should show useful explanatory concepts, while preserving the unselected state. Reset retains an active selection. Arrow navigation, one roving tab target, history, layer filtering, and the semantic browser must remain usable.
+
+Dragging starts on the background with the primary mouse button, not on a concept. Keep native touch scrolling. Zoom must retain readable labels and visible focus. Layer shortcuts move the viewport without silently selecting a concept.
+
+Full screen belongs to the desktop workspace so concept details remain available. Handle unsupported/rejected requests visibly, synchronize browser-initiated exits, restore focus to the trigger, and keep Escape from clearing the selected concept during exit. Clean up document listeners. Check short-height and tablet layouts as well as a large screen.
+
+## Validate and hand off
+
+Run lint/typecheck and relevant component contracts. Use real browser tests for portaled controls, fullscreen, focus, history, failure paths, and interaction changes. Build/prerender before static acceptance. Keep output stable while static tests run.
+
+Inspect fresh FA and EN screenshots at desktop, tablet, and 360–390px mobile widths. Check menu open/selected/empty states, horizontal overflow, text contrast, keyboard focus, reduced motion, and offline icon loading. Run the existing accessibility suite for shared visual changes.
+
+Write new screenshots to a new review folder or test output. Existing `wp*` browser suites can write tracked screenshots; run them from an isolated working directory when retaining historical evidence. Never overwrite audit baselines accidentally.
+
+Report implemented scope, commands actually run, visual evidence, known limitations, and owner visual acceptance separately. Do not claim a static test or screenshot provides human acceptance. Keep publication decisions within the user's authorization.

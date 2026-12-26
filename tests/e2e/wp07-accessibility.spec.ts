@@ -12,7 +12,13 @@ function captureBrowserProblems(page: Page): string[] {
 }
 
 async function tabIntoGraph(page: Page): Promise<string | null> {
-  for (let index = 0; index < 20; index += 1) {
+  // Traverse at most one page tab cycle, including the map's new controls.
+  const tabStops = await page.locator('a[href], button, input, select, textarea, [tabindex]').evaluateAll(elements => elements.filter(element => {
+    const node = element as HTMLElement
+    return node.tabIndex >= 0 && !node.hasAttribute('disabled') && node.getClientRects().length > 0
+      && getComputedStyle(node).visibility !== 'hidden'
+  }).length)
+  for (let index = 0; index < tabStops; index += 1) {
     await page.keyboard.press('Tab')
     const nodeId = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.nodeId ?? null)
     if (nodeId) return nodeId

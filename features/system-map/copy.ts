@@ -18,6 +18,11 @@ export interface SystemMapCopy {
   readonly resetView: string
   readonly zoomIn: string
   readonly zoomOut: string
+  readonly fullscreen: string
+  readonly exitFullscreen: string
+  readonly fullscreenError: string
+  readonly panHint: string
+  readonly jumpToLayer: string
   readonly legend: string
   readonly details: string
   readonly relationshipBrowser: string
@@ -83,13 +88,18 @@ export const systemMapCopy = Object.freeze({
     showLayer: 'Show layer',
     mapHeading: 'Explanatory network',
     graphDescription: 'An educational conceptual map. Formal clinical domains are separated from the context, regulation, behaviour, pattern, and function explanatory network.',
-    graphKeyboardInstructions: 'Use Tab to enter the map, arrow keys to move geometrically, and Enter or Space to select the focused concept. Press Escape to close the selected detail.',
+    graphKeyboardInstructions: 'Use Tab to enter the map, arrow keys to move geometrically, and Enter or Space to select the focused concept. Escape exits full screen first; outside full screen it closes the selected detail.',
     explanatoryNetwork: 'Explanatory network',
     clinicalRegion: 'Clinical definition of ADHD',
     clinicalRegionNote: 'Formal diagnostic definition — separate from the explanatory network',
     resetView: 'Reset view',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
+    fullscreen: 'Full screen',
+    exitFullscreen: 'Exit full screen',
+    fullscreenError: 'Full screen is unavailable in this browser. You can still drag the map or use the layer shortcuts.',
+    panHint: 'Drag the background to move. Select a concept to explore its connections.',
+    jumpToLayer: 'Jump to a layer',
     legend: 'Visual legend',
     details: 'Concept details',
     relationshipBrowser: 'Semantic relationship browser',
@@ -153,13 +163,18 @@ export const systemMapCopy = Object.freeze({
     showLayer: 'نمایش لایه',
     mapHeading: 'شبکه توضیحی',
     graphDescription: 'یک نقشه مفهومی آموزشی. حوزه‌های رسمی بالینی از شبکه توضیحی بافت، تنظیم، رفتار، الگو و عملکرد جدا هستند.',
-    graphKeyboardInstructions: 'با Tab وارد نقشه شوید، با کلیدهای جهت‌نما بر اساس موقعیت دیداری حرکت کنید و با Enter یا فاصله مفهوم متمرکز را انتخاب کنید. Escape جزئیات انتخاب‌شده را می‌بندد.',
+    graphKeyboardInstructions: 'با Tab وارد نقشه شوید، با کلیدهای جهت‌نما بر اساس موقعیت دیداری حرکت کنید و با Enter یا فاصله مفهوم متمرکز را انتخاب کنید. Escape ابتدا از تمام‌صفحه خارج می‌شود؛ در نمای عادی جزئیات انتخاب‌شده را می‌بندد.',
     explanatoryNetwork: 'شبکه توضیحی',
     clinicalRegion: 'تعریف بالینی ADHD',
     clinicalRegionNote: 'تعریف رسمی تشخیصی — جدا از شبکه توضیحی',
     resetView: 'بازنشانی نما',
     zoomIn: 'بزرگ‌نمایی',
     zoomOut: 'کوچک‌نمایی',
+    fullscreen: 'تمام‌صفحه',
+    exitFullscreen: 'خروج از تمام‌صفحه',
+    fullscreenError: 'تمام‌صفحه در این مرورگر در دسترس نیست. می‌توانید نقشه را بکشید یا از میان‌بر لایه‌ها استفاده کنید.',
+    panHint: 'برای جابه‌جایی، زمینهٔ نقشه را بکشید. با انتخاب هر مفهوم، ارتباط‌هایش را ببینید.',
+    jumpToLayer: 'رفتن به یک لایه',
     legend: 'راهنمای دیداری',
     details: 'جزئیات مفهوم',
     relationshipBrowser: 'مرورگر معنایی رابطه‌ها',

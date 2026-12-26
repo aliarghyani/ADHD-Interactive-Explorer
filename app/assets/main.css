@@ -8,7 +8,7 @@
   --app-surface-primary: #ffffff;
   --app-surface-secondary: #f8faf8;
   --app-surface-quiet: #eef3f0;
-  --app-border: #cfd8d3;
+  --app-border: #d7e0df;
   --app-border-strong: #9eada6;
   --app-text: #17251f;
   --app-text-secondary: #41544b;
@@ -21,8 +21,8 @@
   --app-safety-border: #8872c6;
   --app-radius-sm: 0.55rem;
   --app-radius-md: 0.85rem;
-  --app-radius-lg: 1.15rem;
-  --app-shadow-sm: 0 1px 2px rgb(20 39 31 / 5%);
+  --app-radius-lg: 1.25rem;
+  --app-shadow-sm: 0 3px 14px rgb(25 47 59 / 4%);
   --app-shadow-md: 0 1rem 2.5rem rgb(20 39 31 / 8%);
   --app-space-1: 0.25rem;
   --app-space-2: 0.5rem;
@@ -72,7 +72,7 @@ a {
   text-underline-offset: 0.22em;
 }
 
-:where(a, button, input, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--app-focus);
   outline-offset: 3px;
 }
@@ -175,6 +175,11 @@ bdi[dir="auto"] {
 .app-panel__content--flush {
   padding: 0;
 }
+
+.app-select { width: 100%; min-height: 3.1rem; border-radius: .7rem; background: white; color: var(--app-text); font-size: 1rem; cursor: pointer; }
+.app-select-menu { max-height: min(22rem, var(--reka-select-content-available-height)); border-radius: .85rem; border: 1px solid var(--app-border); background: white; padding: .35rem; box-shadow: 0 12px 32px rgb(28 33 65 / 14%); }
+.app-select-option { min-height: 2.75rem; border-radius: .55rem; padding: .55rem .75rem; font-size: .95rem; color: var(--app-text); cursor: pointer; }
+.app-select-option[data-highlighted], .app-select-option[data-state="checked"] { background: var(--app-accent-soft); color: var(--app-accent-strong); }
 
 .app-safety-notice {
   border: 1px solid color-mix(in srgb, var(--app-safety-border) 62%, white);
