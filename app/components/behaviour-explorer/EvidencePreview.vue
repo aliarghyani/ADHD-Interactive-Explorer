@@ -77,10 +77,14 @@ defineExpose({ focusHeading })
 
 .behaviour-evidence__heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--app-space-4);
 }
+
+.behaviour-evidence__heading > div { min-width: 0; }
+.behaviour-evidence__heading h2 bdi { display: block; font-size: .94rem; }
 
 .behaviour-evidence__heading p,
 .behaviour-evidence__heading h2,

@@ -68,6 +68,16 @@ onMounted(() => {
 
 onUnmounted(() => compactQuery?.removeEventListener('change', syncCompactLayout))
 
+function pathwayHint(pathway: BehaviourPathway): string {
+  const [context, regulation] = pathway.concepts
+  const similar = props.detail.pathways.filter(other =>
+    other.id !== pathway.id && other.concepts[0]?.id === context?.id)
+  if (!similar.length) return ''
+  return similar.some(other => other.concepts[1]?.id === regulation?.id)
+    ? pathway.explanation
+    : regulation?.label ?? ''
+}
+
 function selectPathway(pathwayId: string): void {
   selectedPathwayId.value = pathwayId
   openEvidenceId.value = null
@@ -172,6 +182,8 @@ function setDisclosure(section: string, event: Event): void {
           @keydown="handlePathwayKeydown(pathway.id, $event)"
         >
           <span>{{ copy.possiblePathway }} {{ index + 1 }}</span>
+          <strong>{{ pathway.concepts[0]?.label }}</strong>
+          <small v-if="pathwayHint(pathway)">{{ pathwayHint(pathway) }}</small>
           <bdi dir="ltr">{{ pathway.id }}</bdi>
         </button>
       </div>
@@ -360,12 +372,17 @@ function setDisclosure(section: string, event: Event): void {
 }
 
 .behaviour-pathway-options button span {
-  font-weight: 780;
+  font-size: .85rem;
+  font-weight: 650;
 }
+
+.behaviour-pathway-options button strong { font-size: 1.08rem; }
+.behaviour-pathway-options button:hover { border-color: var(--app-accent); }
 
 .behaviour-pathway-options button bdi {
   overflow-wrap: anywhere;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  text-align: match-parent;
 }
 
 .behaviour-pathway-options .behaviour-pathway-option--selected {

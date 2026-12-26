@@ -1,21 +1,13 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { captureBrowserProblems, visitMissingDocument } from './browser-problems'
 
 const reviewDirectory = resolve('artifacts/wp09-context-review')
 mkdirSync(reviewDirectory, { recursive: true })
 
 function reviewPath(name: string): string {
   return resolve(reviewDirectory, name)
-}
-
-function captureBrowserProblems(page: Page): string[] {
-  const problems: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'warning' || message.type() === 'error') problems.push(`${message.type()}: ${message.text()}`)
-  })
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
-  return problems
 }
 
 async function waitForHydration(page: Page): Promise<void> {
@@ -90,14 +82,15 @@ test.describe('WP-09 Context desktop review', () => {
   })
 
   test('reviews Persian direction and controlled invalid Context/state handling', async ({ page }) => {
-    const problems = captureBrowserProblems(page)
+    const missingPath = '/en/context/ctx2'
+    const problems = captureBrowserProblems(page, missingPath)
     await page.goto('/fa/context/CTX2')
     await waitForHydration(page)
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('.context-mapping').first().locator('.context-mapping__steps > li:not(.context-mapping__relationship) bdi')).toHaveText(['CTX2', 'REG6', 'BEH1'])
     await page.screenshot({ path: reviewPath('07-fa-ctx2-desktop.png'), fullPage: true })
 
-    await page.goto('/en/context/ctx2')
+    await visitMissingDocument(page, missingPath)
     await waitForHydration(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Context not found' })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Primary navigation' })).toBeVisible()

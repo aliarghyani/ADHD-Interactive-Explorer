@@ -36,8 +36,16 @@ describe('WP-11 Evidence / Sources components', () => {
     await wrapper.get('input[type="search"]').setValue('SRC_CAO_SLEEP_META_2025')
     expect(wrapper.findAll('.evidence-card')).toHaveLength(1)
     expect(wrapper.text()).toContain('EVID_SLEEP_CONTEXT')
-    await wrapper.get('select').setValue('Limited')
+    wrapper.getComponent({ name: 'USelect' }).vm.$emit('update:modelValue', 'Limited')
+    await wrapper.vm.$nextTick()
     expect(wrapper.findAll('.evidence-card')).toHaveLength(0)
+    wrapper.getComponent({ name: 'USelect' }).vm.$emit('update:modelValue', 'all')
+    await wrapper.vm.$nextTick()
+    await wrapper.setProps({ initialQuery: 'EVID_WORKING_MEMORY' })
+    expect(wrapper.findAll('.evidence-card')).toHaveLength(1)
+    expect(wrapper.text()).toContain('EVID_WORKING_MEMORY')
+    await wrapper.setProps({ initialQuery: '' })
+    expect(wrapper.findAll('.evidence-card')).toHaveLength(23)
   })
 
   it('renders limitations before structured sources and preserves bidi fields', () => {

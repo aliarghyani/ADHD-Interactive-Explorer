@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HomeNavigationItem } from '../../features/home/home-content'
+import AppIcon from './ui/AppIcon.vue'
 
 const props = defineProps<{
   locale: 'en' | 'fa'
@@ -73,6 +74,7 @@ function isCurrent(item: HomeNavigationItem): boolean {
           :prefetch="false"
           :hreflang="locale === 'en' ? 'fa' : 'en'"
         >
+          <AppIcon name="globe" />
           {{ switchLabel }}
         </NuxtLink>
       </div>
@@ -139,10 +141,13 @@ function isCurrent(item: HomeNavigationItem): boolean {
 
 .app-shell__mark {
   display: grid;
-  width: 2rem;
+  width: 2.65rem;
   aspect-ratio: 1;
   place-items: center;
-  padding: 2px;
+  padding: 7px;
+  border: 1px solid #c9e2dd;
+  border-radius: .85rem;
+  background: #e7f3ef;
   color: var(--app-accent-strong);
   font-family: var(--app-font-mono);
 }
@@ -234,46 +239,7 @@ function isCurrent(item: HomeNavigationItem): boolean {
 .app-shell__footer nav { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: flex-end; gap: var(--app-space-3); }
 .app-shell__footer a { font-weight: 720; }
 
-@media (max-width: 74rem) {
-  .app-shell__header {
-    align-items: flex-start;
-  }
-
-  .app-shell__utilities {
-    align-items: flex-end;
-    flex-direction: column-reverse;
-  }
-}
-
 @media (max-width: 52rem) {
-  .app-shell__header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app-shell__utilities {
-    align-items: stretch;
-    min-width: 0;
-  }
-
-  .app-shell__nav {
-    width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    padding-block-end: var(--app-space-2);
-    scrollbar-width: thin;
-  }
-
-  .app-shell__nav ul {
-    width: max-content;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-  }
-
-  .app-shell__locale-link {
-    width: max-content;
-  }
-
   .app-shell__footer { grid-template-columns: 1fr; }
   .app-shell__footer nav { justify-content: flex-start; }
 }
@@ -291,9 +257,12 @@ function isCurrent(item: HomeNavigationItem): boolean {
     padding-block: .6rem;
   }
   .app-shell__utilities { display: contents; }
-  .app-shell__nav { grid-column: 1 / -1; overflow-x: auto; min-width: 0; scrollbar-width: thin; padding: 4px; }
-  .app-shell__nav ul { width: max-content; flex-wrap: nowrap; gap: .25rem; }
+  .app-shell__nav { grid-column: 1 / -1; min-width: 0; }
+  .app-shell__nav ul { justify-content: flex-start; gap: .15rem .25rem; }
+  .app-shell__nav-link { min-height: 2.5rem; padding: .35rem .5rem; }
   .app-shell__locale-link { grid-column: 2; grid-row: 1; }
   .app-shell__brand { gap: .4rem; font-size: .94rem; }
 }
+.app-shell__nav-link--current { box-shadow: inset 0 -2px 0 var(--app-accent); }
+.app-shell__locale-link:hover { background: var(--app-accent-soft); }
 </style>

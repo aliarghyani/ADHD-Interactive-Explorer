@@ -207,7 +207,6 @@ function reset(): void {
 
     <section class="context-relationships" aria-labelledby="context-relationships-heading">
       <div class="context-section-heading">
-        <p class="context-section-kicker">{{ copy.relationshipHeading }}</p>
         <h2 id="context-relationships-heading">{{ copy.relationshipHeading }}</h2>
         <p>{{ copy.relationshipIntroduction }}</p>
       </div>
@@ -224,7 +223,11 @@ function reset(): void {
           @keydown="moveMappingRadio(mapping.id, $event)"
         >
           <span>{{ copy.possibleRelationship }} {{ index + 1 }}</span>
-          <small><bdi>{{ mapping.regulation.label }}</bdi> <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span> <bdi>{{ mapping.behaviour.label }}</bdi></small>
+          <small>
+            <bdi>{{ mapping.regulation.label }}</bdi>
+            <span aria-hidden="true">{{ locale === 'fa' ? '←' : '→' }}</span>
+            <bdi>{{ mapping.behaviour.label }}</bdi>
+          </small>
         </button>
       </div>
 
@@ -268,7 +271,6 @@ function reset(): void {
       <summary>{{ copy.downstreamHeading }}</summary>
       <AppPanel as="section" labelledby="context-downstream-heading">
         <div class="context-section-heading">
-          <p class="context-section-kicker">{{ copy.downstreamHeading }}</p>
           <h2 id="context-downstream-heading">{{ copy.downstreamHeading }}</h2>
         </div>
         <div v-if="detail.downstream.length" class="context-downstream">
@@ -511,6 +513,31 @@ function reset(): void {
   color: var(--app-accent-strong);
 }
 
+.context-mapping-picker button:hover,
+.context-state__options button:hover,
+.context-feedback__loop > button:hover { border-color: var(--app-accent); }
+
+.context-mapping-picker small,
+.context-feedback__chain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--app-space-2);
+  font-size: .94rem;
+  overflow-wrap: anywhere;
+}
+.context-mapping-picker small > :first-child,
+.context-feedback__chain > :first-child { text-align: end; }
+.context-mapping-picker small > span,
+.context-feedback__chain > span,
+.context-mapping__relationship > span {
+  color: var(--app-accent-strong);
+  font-size: 1.35rem;
+  line-height: 1;
+  font-weight: 700;
+  justify-self: center;
+}
+
 .context-mapping__steps > li:not(.context-mapping__relationship) {
   display: grid;
   align-content: start;
@@ -633,12 +660,11 @@ function reset(): void {
   margin: 0;
 }
 
-.context-feedback__chain {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--app-space-2);
-}
+.context-feedback__chain { max-width: 42rem; padding-block: .5rem; border-bottom: 1px solid var(--app-border); }
+.context-feedback__chain bdi:not(:last-child) { font-family: inherit; }
+.context-feedback__chain > :last-child { grid-column: 1 / -1; color: var(--app-text-secondary); font-size: .82rem; text-align: center; }
+.context-feedback__loop > button { flex-wrap: wrap; }
+.context-feedback__loop > button bdi { font-size: .84rem; }
 
 @media (max-width: 52rem) {
   .context-detail__safety,

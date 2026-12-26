@@ -1,21 +1,13 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { captureBrowserProblems, visitMissingDocument } from './browser-problems'
 
 const reviewDirectory = resolve('artifacts/wp10-presentation-review')
 mkdirSync(reviewDirectory, { recursive: true })
 
 function reviewPath(name: string): string {
   return resolve(reviewDirectory, name)
-}
-
-function captureBrowserProblems(page: Page): string[] {
-  const problems: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'warning' || message.type() === 'error') problems.push(`${message.type()}: ${message.text()}`)
-  })
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
-  return problems
 }
 
 async function waitForHydration(page: Page): Promise<void> {
@@ -69,14 +61,15 @@ test.describe('WP-10 Presentation desktop review', () => {
   })
 
   test('reviews Persian detail and controlled invalid IDs', async ({ page }) => {
-    const problems = captureBrowserProblems(page)
+    const missingPath = '/en/presentations/HISTORICAL_ADD_NOTE'
+    const problems = captureBrowserProblems(page, missingPath)
     await page.goto('/fa/presentations/PRESENTATION_COMBINED')
     await waitForHydration(page)
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(page.locator('.presentation-anchors .app-canonical-id')).toHaveText(['CA1', 'CA2'])
     await page.screenshot({ path: reviewPath('07-fa-combined.png'), fullPage: true })
 
-    await page.goto('/en/presentations/HISTORICAL_ADD_NOTE')
+    await visitMissingDocument(page, missingPath)
     await waitForHydration(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Presentation not found' })).toBeVisible()
     await page.screenshot({ path: reviewPath('08-invalid-historical-route.png'), fullPage: true })

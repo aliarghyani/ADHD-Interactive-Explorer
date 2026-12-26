@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { Locale } from '../../../../domain'
 import type { SystemMapCopy } from '../../../../features/system-map/copy'
 import type { MobileFocusedPathModel } from '../../../../features/system-map/mobile/focused-path'
@@ -19,6 +19,15 @@ const props = defineProps<{
 }>()
 
 const selected = computed(() => props.model.selectedConcept)
+const heading = ref<HTMLElement | null>(null)
+
+watch(() => selected.value?.id, async () => {
+  // Only follow navigation initiated inside this path, never a desktop selection.
+  if (!document.activeElement?.closest('.mobile-focused-path')) return
+  await nextTick()
+  heading.value?.focus({ preventScroll: true })
+  heading.value?.scrollIntoView?.({ block: 'center' })
+})
 const groups = computed(() => selected.value ? [
   { key: 'upstream', label: props.copy.upstreamQuestion, items: selected.value.upstream },
   { key: 'downstream', label: props.copy.downstreamQuestion, items: selected.value.downstream },
@@ -56,7 +65,7 @@ function relationshipDirection(item: SemanticRelationshipItem): string {
   <section class="mobile-focused-path" data-testid="mobile-focused-path" :aria-label="copy.focusedPath">
     <AppPanel v-if="!selected" class="mobile-focused-path__orientation" tone="secondary">
       <p class="system-map-eyebrow">{{ copy.focusedPath }}</p>
-      <h2>{{ copy.mobileTitle }}</h2>
+      <h2 ref="heading" tabindex="-1">{{ copy.mobileTitle }}</h2>
       <p>{{ copy.mobileMessage }}</p>
       <p>{{ copy.mobileManyToMany }}</p>
       <p>{{ copy.mobileHowToStart }}</p>
@@ -104,7 +113,7 @@ function relationshipDirection(item: SemanticRelationshipItem): string {
         <header class="mobile-focused-path__current-heading">
           <div>
             <p class="system-map-eyebrow">{{ copy.focusedPath }}</p>
-            <h2>{{ selected.label }}</h2>
+            <h2 ref="heading" tabindex="-1">{{ selected.label }}</h2>
           </div>
           <NuxtLink class="mobile-focused-path__reset" :to="mapRoute()" :prefetch="false">
             {{ copy.startOver }}

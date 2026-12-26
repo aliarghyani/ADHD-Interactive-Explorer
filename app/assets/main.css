@@ -3,11 +3,12 @@
 
 :root {
   color-scheme: light;
+  --app-navy: #1c2141;
   --app-bg: #f5f6fc;
   --app-surface-primary: #ffffff;
   --app-surface-secondary: #f8faf8;
   --app-surface-quiet: #eef3f0;
-  --app-border: #cfd8d3;
+  --app-border: #d7e0df;
   --app-border-strong: #9eada6;
   --app-text: #17251f;
   --app-text-secondary: #41544b;
@@ -20,8 +21,8 @@
   --app-safety-border: #8872c6;
   --app-radius-sm: 0.55rem;
   --app-radius-md: 0.85rem;
-  --app-radius-lg: 1.15rem;
-  --app-shadow-sm: 0 1px 2px rgb(20 39 31 / 5%);
+  --app-radius-lg: 1.25rem;
+  --app-shadow-sm: 0 3px 14px rgb(25 47 59 / 4%);
   --app-shadow-md: 0 1rem 2.5rem rgb(20 39 31 / 8%);
   --app-space-1: 0.25rem;
   --app-space-2: 0.5rem;
@@ -71,7 +72,7 @@ a {
   text-underline-offset: 0.22em;
 }
 
-:where(a, button, input, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--app-focus);
   outline-offset: 3px;
 }
@@ -113,16 +114,28 @@ bdi[dir="auto"] {
 .app-page-header__title {
   max-width: 58rem;
   margin: 0;
+  color: var(--app-navy);
   font-size: clamp(1.65rem, 3.2vw, 3.3rem);
   font-weight: 760;
   letter-spacing: -0.035em;
-  line-height: 1.04;
+  line-height: 1.15;
 }
 
 [dir="rtl"] .app-page-header__title {
   letter-spacing: 0;
-  line-height: 1.25;
+  line-height: 1.48;
 }
+
+/* Give unstyled section headings a hierarchy after the CSS reset. */
+:where(main, .home-experience) :where(h2, h3) {
+  color: var(--app-navy);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+:where(main, .home-experience) h2 { font-size: clamp(1.2rem, 1.7vw, 1.55rem); }
+:where(main, .home-experience) h3 { font-size: 1.08rem; }
+:where(main[dir="rtl"], [dir="rtl"] main) :where(h2, h3) { line-height: 1.7; }
 
 .app-page-header__summary {
   max-width: 58rem;
@@ -163,6 +176,11 @@ bdi[dir="auto"] {
   padding: 0;
 }
 
+.app-select { width: 100%; min-height: 3.1rem; border-radius: .7rem; background: white; color: var(--app-text); font-size: 1rem; cursor: pointer; }
+.app-select-menu { max-height: min(22rem, var(--reka-select-content-available-height)); border-radius: .85rem; border: 1px solid var(--app-border); background: white; padding: .35rem; box-shadow: 0 12px 32px rgb(28 33 65 / 14%); }
+.app-select-option { min-height: 2.75rem; border-radius: .55rem; padding: .55rem .75rem; font-size: .95rem; color: var(--app-text); cursor: pointer; }
+.app-select-option[data-highlighted], .app-select-option[data-state="checked"] { background: var(--app-accent-soft); color: var(--app-accent-strong); }
+
 .app-safety-notice {
   border: 1px solid color-mix(in srgb, var(--app-safety-border) 62%, white);
   border-inline-start: 0.3rem solid var(--app-safety-border);
@@ -176,6 +194,15 @@ bdi[dir="auto"] {
   font-size: 0.94rem;
   line-height: 1.6;
 }
+
+.app-safety-notice[data-safety-kind="global"]:not(:where(.home-hero *)) {
+  border: 0;
+  border-inline-start: .25rem solid var(--app-accent);
+  border-radius: 0;
+  background: var(--app-surface-secondary);
+}
+.app-safety-notice[data-safety-kind="global"]:not(:where(.home-hero *)) [data-slot="description"] { color: var(--app-text); }
+html[lang="fa"] .app-safety-notice [data-slot="description"] { line-height: 1.85; }
 
 .app-evidence-badge {
   border-color: var(--app-border-strong);
@@ -209,8 +236,11 @@ bdi[dir="auto"] {
   }
 
   .app-page-header__title {
-    font-size: clamp(2rem, 10vw, 3rem);
+    font-size: clamp(1.65rem, 7.5vw, 2.3rem);
+    overflow-wrap: anywhere;
   }
+
+  .app-panel__content { padding: var(--app-space-4); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,5 +268,10 @@ bdi[dir="auto"] {
 }
 html[lang="fa"] body { line-height: 1.85; }
 .app-page-header__title { text-wrap: balance; }
-[dir="rtl"] .app-page-header__title { line-height: 1.48; }
-#context-evidence-title, #behaviour-evidence-title, .system-graph-node { scroll-margin: 1rem; }
+#context-evidence-title, #behaviour-evidence-title {
+  font-size: 1.125rem;
+  margin-block: .45rem;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 1rem min(35vh, 15rem);
+}
+.system-graph-node, #system-semantic-heading { scroll-margin: 1rem; }

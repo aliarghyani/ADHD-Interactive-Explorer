@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { CanonicalNodeId, Locale } from '../../../domain'
 import type { SystemMapCopy } from '../../../features/system-map/copy'
 import type { FilterableLayer, GraphReadModel } from '../../../features/system-map/graph-read-model'
@@ -27,6 +27,41 @@ const visualGraph = ref<{ focusNode: (nodeId?: CanonicalNodeId | null) => Promis
 const semanticBrowser = ref<{ focusHeading: () => void } | null>(null)
 const lastSelectionSource = ref<'graph' | 'semantic'>('graph')
 const pendingGraphFocusId = ref<CanonicalNodeId | null>(null)
+const workspace = ref<HTMLElement | null>(null)
+const fullscreen = ref(false)
+const fullscreenError = ref(false)
+
+function syncFullscreen(): void {
+  const wasFullscreen = fullscreen.value
+  fullscreen.value = document.fullscreenElement === workspace.value
+  if (wasFullscreen && !fullscreen.value) {
+    workspace.value?.querySelector<HTMLButtonElement>('.system-fullscreen-toggle')?.focus({ preventScroll: true })
+  }
+}
+
+async function toggleFullscreen(): Promise<void> {
+  fullscreenError.value = false
+  try {
+    if (fullscreen.value) await document.exitFullscreen()
+    else if (workspace.value?.requestFullscreen) await workspace.value.requestFullscreen()
+    else fullscreenError.value = true
+  } catch {
+    fullscreenError.value = true
+  }
+}
+
+function handleWorkspaceKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || !fullscreen.value) return
+  event.preventDefault()
+  event.stopPropagation()
+  void toggleFullscreen()
+}
+
+onMounted(() => document.addEventListener('fullscreenchange', syncFullscreen))
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', syncFullscreen)
+  if (document.fullscreenElement === workspace.value) void document.exitFullscreen().catch(() => undefined)
+})
 
 async function selectFromGraph(nodeId: CanonicalNodeId): Promise<void> {
   lastSelectionSource.value = 'graph'
@@ -77,7 +112,8 @@ async function restorePendingGraphFocus(): Promise<void> {
 </script>
 
 <template>
-  <section class="system-desktop-experience" :aria-label="copy.mapHeading">
+  <section ref="workspace" class="system-desktop-experience" :aria-label="copy.mapHeading" :dir="locale === 'fa' ? 'rtl' : 'ltr'" @keydown.capture="handleWorkspaceKeydown">
+    <p v-if="fullscreenError" class="system-fullscreen-error" role="status">{{ copy.fullscreenError }}</p>
     <LayerFilter
       :locale="locale"
       :visible-layers="visibleLayers"
@@ -96,6 +132,8 @@ async function restorePendingGraphFocus(): Promise<void> {
               :layout="productionLayout"
               :locale="locale"
               :copy="copy"
+              :fullscreen="fullscreen"
+              @toggle-fullscreen="toggleFullscreen"
               @node-selected="selectFromGraph"
               @escape-requested="handleGraphEscape"
               @ready="restorePendingGraphFocus"

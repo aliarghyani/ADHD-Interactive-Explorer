@@ -9,6 +9,7 @@ import { nodeGeometryById } from '../../../visualization/system-map/layout'
 import { categoryVisualTokens, semanticText } from '../../../visualization/system-map/semantic-tokens'
 import GraphEdgeLayer from './GraphEdgeLayer.vue'
 import GraphNode from './GraphNode.vue'
+import AppIcon from '../ui/AppIcon.vue'
 
 export interface ViewportTransformOptions {
   readonly minScale: number
@@ -21,9 +22,10 @@ const props = withDefaults(defineProps<{
   layout: LayoutArtifact
   locale: Locale
   copy: SystemMapCopy
+  fullscreen?: boolean
   viewportTransform?: ViewportTransformOptions
 }>(), {
-  viewportTransform: () => ({ minScale: 0.18, maxScale: 1, padding: 20 }),
+  viewportTransform: () => ({ minScale: 0.65, maxScale: 1, padding: 20 }),
 })
 
 const emit = defineEmits<{
@@ -32,13 +34,13 @@ const emit = defineEmits<{
   nodeFocused: [id: CanonicalNodeId]
   escapeRequested: []
   ready: []
+  toggleFullscreen: []
 }>()
 
 const viewport = ref<HTMLElement | null>(null)
 const scale = ref(1)
 const geometry = nodeGeometryById(props.layout)
 let resizeObserver: ResizeObserver | undefined
-let lastMeasuredWidth = 0
 
 const hasSelection = computed(() => Boolean(props.model.selectedNodeId))
 const visibleGeometry = computed(() => props.model.nodes
@@ -48,6 +50,19 @@ const visibleGeometry = computed(() => props.model.nodes
 const firstFocusableNodeId = () => visibleGeometry.value
   .toSorted((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id))[0]?.id ?? null
 const focusedNodeId = ref<CanonicalNodeId | null>(firstFocusableNodeId())
+const defaultViewNodeId = () => props.model.nodes.find((node) => node.id === 'REG2' && node.visible)?.id
+  ?? props.model.nodes.find((node) => node.visible && node.category !== 'clinical-anchor')?.id
+  ?? firstFocusableNodeId()
+const viewNodeId = ref<CanonicalNodeId | null>(props.model.selectedNodeId ?? defaultViewNodeId())
+const dragging = ref(false)
+let pan: { pointerId: number, x: number, y: number, left: number, top: number } | null = null
+let panCenter: { x: number, y: number } | null = null
+const layerDestinations = computed(() => Object.entries(categoryVisualTokens).flatMap(([category, token]) => {
+  const nodes = props.model.nodes.filter((node) => node.visible && node.category === category)
+  const closest = nodes.toSorted((a, b) => Math.abs((geometry.get(a.id)?.x ?? 0) - props.layout.graphBounds.width / 2)
+    - Math.abs((geometry.get(b.id)?.x ?? 0) - props.layout.graphBounds.width / 2))[0]
+  return closest ? [{ id: closest.id, token }] : []
+}))
 const scaledWidth = computed(() => props.layout.graphBounds.width * scale.value)
 const scaledHeight = computed(() => props.layout.graphBounds.height * scale.value)
 const anchorGeometry = computed(() => props.model.nodes
@@ -56,9 +71,10 @@ const anchorGeometry = computed(() => props.model.nodes
   .filter((item): item is NodeGeometry => Boolean(item)))
 const anchorBounds = computed(() => {
   const items = anchorGeometry.value
-  const left = Math.min(...items.map((item) => item.x)) - 42
-  const top = Math.min(...items.map((item) => item.y)) - 58
-  const right = Math.max(...items.map((item) => item.x + item.width)) + 42
+  // Reserve space for both lines of the clinical boundary above the anchors.
+  const left = Math.min(...items.map((item) => item.x)) - 190
+  const top = Math.min(...items.map((item) => item.y)) - 84
+  const right = Math.max(...items.map((item) => item.x + item.width)) + 190
   const bottom = Math.max(...items.map((item) => item.y + item.height)) + 38
   return { left, top, width: right - left, height: bottom - top }
 })
@@ -77,10 +93,15 @@ const layerBands = computed(() => Object.entries(categoryVisualTokens)
 onMounted(() => {
   fitToGraph()
   // Center the internal viewport without moving the surrounding document.
-  void nextTick(() => centerNode(props.model.selectedNodeId ?? firstFocusableNodeId()))
-  resizeObserver = new ResizeObserver((entries) => {
-    const width = entries[0]?.contentRect.width
-    if (width && Math.abs(width - lastMeasuredWidth) >= 1) fitToGraph(false, width)
+  void nextTick(() => centerNode(viewNodeId.value))
+  resizeObserver = new ResizeObserver(() => {
+    if (panCenter) {
+      restorePanCenter()
+      return
+    }
+    const active = viewport.value?.contains(document.activeElement)
+    centerNode(active ? focusedNodeId.value : viewNodeId.value)
+    if (active && focusedNodeId.value) revealNode(focusedNodeId.value)
   })
   if (viewport.value) resizeObserver.observe(viewport.value)
   requestAnimationFrame(() => {
@@ -96,35 +117,87 @@ watch(visibleGeometry, (nodes) => {
   }
 })
 
-function fitToGraph(resetScroll = false, measuredWidth?: number) {
-  const width = measuredWidth ?? viewport.value?.clientWidth ?? props.layout.graphBounds.width
-  lastMeasuredWidth = width
+watch(() => props.model.selectedNodeId, (id) => {
+  if (!id) return
+  viewNodeId.value = id
+  // History may change selection while focus still belongs to the old node.
+  // Semantic navigation must keep focus outside the visual renderer.
+  if (viewport.value?.contains(document.activeElement)) {
+    if (focusedNodeId.value === id) revealNode(id)
+    else void focusNode(id)
+  } else {
+    centerNode(id)
+  }
+}, { flush: 'post' })
+
+function fitToGraph() {
+  const width = viewport.value?.clientWidth ?? props.layout.graphBounds.width
   const availableWidth = Math.max(1, width - props.viewportTransform.padding * 2)
   const nextScale = Math.min(
     props.viewportTransform.maxScale,
-    Math.max(0.65, props.viewportTransform.minScale, availableWidth / props.layout.graphBounds.width),
+    Math.max(0.72, props.viewportTransform.minScale, availableWidth / props.layout.graphBounds.width),
   )
   if (Math.abs(nextScale - scale.value) >= 0.001) scale.value = nextScale
-  if (resetScroll && viewport.value) viewport.value.scrollTo({ top: 0, left: 0 })
 }
 
 function centerNode(id: CanonicalNodeId | null) {
   const box = viewport.value
   const node = id && geometry.get(id)
   if (!box || !node) return
+  panCenter = null
+  viewNodeId.value = id
   box.scrollLeft = (node.x + node.width / 2) * scale.value - box.clientWidth / 2
   box.scrollTop = (node.y + node.height / 2) * scale.value - box.clientHeight / 2
 }
 
 function resetView() {
-  fitToGraph(true)
-  void nextTick(() => centerNode(firstFocusableNodeId()))
+  fitToGraph()
+  void nextTick(() => centerNode(props.model.selectedNodeId ?? defaultViewNodeId()))
   emit('resetRequested')
 }
 
 function zoomBy(factor: number) {
-  scale.value = Math.min(props.viewportTransform.maxScale, Math.max(props.viewportTransform.minScale, scale.value * factor))
-  void nextTick(() => centerNode(props.model.selectedNodeId ?? focusedNodeId.value))
+  const nextScale = Math.min(props.viewportTransform.maxScale, Math.max(props.viewportTransform.minScale, scale.value * factor))
+  if (nextScale === scale.value) return
+  scale.value = nextScale
+  void nextTick(() => panCenter ? restorePanCenter() : centerNode(viewNodeId.value))
+}
+
+function restorePanCenter(): void {
+  const box = viewport.value
+  if (!box || !panCenter) return
+  box.scrollLeft = panCenter.x * scale.value - box.clientWidth / 2
+  box.scrollTop = panCenter.y * scale.value - box.clientHeight / 2
+}
+
+function jumpToLayer(nodeId: CanonicalNodeId): void {
+  focusedNodeId.value = nodeId
+  centerNode(nodeId)
+}
+
+function startPan(event: PointerEvent): void {
+  if (event.pointerType === 'touch' || event.button !== 0 || (event.target as Element).closest('button')) return
+  const box = viewport.value
+  if (!box) return
+  event.preventDefault()
+  pan = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: box.scrollLeft, top: box.scrollTop }
+  box.setPointerCapture(event.pointerId)
+  dragging.value = true
+}
+
+function movePan(event: PointerEvent): void {
+  if (!pan || pan.pointerId !== event.pointerId || !viewport.value) return
+  viewport.value.scrollLeft = pan.left - (event.clientX - pan.x)
+  viewport.value.scrollTop = pan.top - (event.clientY - pan.y)
+  panCenter = {
+    x: (viewport.value.scrollLeft + viewport.value.clientWidth / 2) / scale.value,
+    y: (viewport.value.scrollTop + viewport.value.clientHeight / 2) / scale.value,
+  }
+}
+
+function endPan(): void {
+  pan = null
+  dragging.value = false
 }
 
 function graphNodeElement(nodeId: CanonicalNodeId): HTMLElement | undefined {
@@ -139,13 +212,25 @@ async function focusNode(nodeId: CanonicalNodeId | null = props.model.selectedNo
   if (!targetId) return
   focusedNodeId.value = targetId
   await nextTick()
-  const target = graphNodeElement(targetId)
-  target?.focus({ preventScroll: true })
-  target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  graphNodeElement(targetId)?.focus({ preventScroll: true })
+  revealNode(targetId)
+}
+
+function revealNode(nodeId: CanonicalNodeId): void {
+  panCenter = null
+  viewNodeId.value = nodeId
+  graphNodeElement(nodeId)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+}
+
+function selectVisibleNode(nodeId: CanonicalNodeId): void {
+  // Wait for click rather than pointer-down so the button can't move under the pointer.
+  revealNode(nodeId)
+  emit('nodeSelected', nodeId)
 }
 
 function handleNodeFocus(nodeId: CanonicalNodeId): void {
   focusedNodeId.value = nodeId
+  if (graphNodeElement(nodeId)?.matches(':focus-visible')) revealNode(nodeId)
   emit('nodeFocused', nodeId)
 }
 
@@ -157,7 +242,7 @@ function handleNodeKeydown(nodeId: CanonicalNodeId, event: KeyboardEvent): void 
   }
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
-    emit('nodeSelected', nodeId)
+    selectVisibleNode(nodeId)
     return
   }
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
@@ -173,25 +258,37 @@ defineExpose({ focusedNodeId, focusNode })
   <div role="group" class="system-visual-graph" aria-labelledby="system-visual-graph-heading" aria-describedby="system-visual-graph-description system-visual-graph-instructions">
     <header class="system-graph-toolbar">
       <div>
-        <p class="system-map-eyebrow">{{ copy.explanatoryNetwork }}</p>
         <h2 id="system-visual-graph-heading">{{ copy.mapHeading }}</h2>
       </div>
       <div class="system-viewport-controls">
         <UTooltip :text="copy.zoomOut">
-          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" @click="zoomBy(0.82)">
+          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomOut" :aria-disabled="scale <= viewportTransform.minScale" @click="zoomBy(0.82)">
             <span aria-hidden="true">−</span>
           </UButton>
         </UTooltip>
         <UTooltip :text="copy.zoomIn">
-          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomIn" @click="zoomBy(1.22)">
+          <UButton type="button" color="neutral" variant="outline" square :aria-label="copy.zoomIn" :aria-disabled="scale >= viewportTransform.maxScale" @click="zoomBy(1.22)">
             <span aria-hidden="true">+</span>
           </UButton>
         </UTooltip>
         <UButton type="button" class="system-reset-button" color="primary" variant="soft" @click="resetView">
+          <AppIcon name="rotate" />
           {{ copy.resetView }}
+        </UButton>
+        <UButton type="button" class="system-fullscreen-toggle" color="primary" variant="solid" :aria-label="fullscreen ? copy.exitFullscreen : copy.fullscreen" :aria-pressed="fullscreen" @click="emit('toggleFullscreen')">
+          <AppIcon :name="fullscreen ? 'shrink' : 'expand'" />
+          <span>{{ fullscreen ? copy.exitFullscreen : copy.fullscreen }}</span>
         </UButton>
       </div>
     </header>
+
+    <nav class="system-layer-shortcuts" :aria-label="copy.jumpToLayer" :dir="locale === 'fa' ? 'rtl' : 'ltr'">
+      <span>{{ copy.jumpToLayer }}</span>
+      <button v-for="layer in layerDestinations" :key="layer.id" type="button" @click="jumpToLayer(layer.id)">
+        <span class="system-layer-dot" :class="layer.token.className" />
+        {{ semanticText(layer.token.label, locale) }}
+      </button>
+    </nav>
 
     <p id="system-visual-graph-description" class="system-visually-hidden">{{ copy.graphDescription }}</p>
     <p id="system-visual-graph-instructions" class="system-visually-hidden">{{ copy.graphKeyboardInstructions }}</p>
@@ -199,11 +296,17 @@ defineExpose({ focusedNodeId, focusNode })
     <div
       ref="viewport"
       class="system-graph-viewport"
+      :class="{ 'is-dragging': dragging }"
       dir="ltr"
       role="group"
       :aria-label="copy.graphKeyboardInstructions"
       :data-focused-node-id="focusedNodeId"
       data-testid="system-visual-graph"
+      @pointerdown="startPan"
+      @pointermove="movePan"
+      @pointerup="endPan"
+      @pointercancel="endPan"
+      @lostpointercapture="endPan"
     >
       <div class="system-graph-canvas" :style="{ width: `${scaledWidth}px`, height: `${scaledHeight}px` }">
         <div
@@ -246,12 +349,13 @@ defineExpose({ focusedNodeId, focusNode })
             :locale="locale"
             :deemphasized="hasSelection && !node.highlighted"
             :tab-index="focusedNodeId === node.id ? 0 : -1"
-            @select="emit('nodeSelected', $event)"
+            @select="selectVisibleNode"
             @focus-node="handleNodeFocus"
             @navigate="handleNodeKeydown"
           />
         </div>
       </div>
     </div>
+    <p class="system-pan-hint"><AppIcon name="hand" />{{ copy.panHint }}</p>
   </div>
 </template>

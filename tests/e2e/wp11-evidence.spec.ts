@@ -1,21 +1,13 @@
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { captureBrowserProblems, visitMissingDocument } from './browser-problems'
 
 const reviewDirectory = resolve('artifacts/wp11-evidence-review')
 mkdirSync(reviewDirectory, { recursive: true })
 
 function reviewPath(name: string): string {
   return resolve(reviewDirectory, name)
-}
-
-function captureBrowserProblems(page: Page): string[] {
-  const problems: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'warning' || message.type() === 'error') problems.push(`${message.type()}: ${message.text()}`)
-  })
-  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
-  return problems
 }
 
 async function waitForHydration(page: Page): Promise<void> {
@@ -72,14 +64,21 @@ test.describe('WP-11 Evidence desktop review', () => {
   })
 
   test('supports filtering and controlled invalid exact IDs', async ({ page }) => {
-    const problems = captureBrowserProblems(page)
+    const missingPath = '/en/evidence/evid_sleep_context'
+    const problems = captureBrowserProblems(page, missingPath)
     await page.goto('/en/evidence?source=SRC_CAO_SLEEP_META_2025')
     await waitForHydration(page)
     await expect(page.locator('.evidence-card')).toHaveCount(1)
     await expect(page.locator('.evidence-card')).toContainText('EVID_SLEEP_CONTEXT')
     await page.screenshot({ path: reviewPath('07-source-filter.png'), fullPage: true })
 
-    await page.goto('/en/evidence/evid_sleep_context')
+    await page.goto('/fa/evidence?source=SRC_CAO_SLEEP_META_2025')
+    await waitForHydration(page)
+    await expect(page.getByRole('searchbox')).toHaveValue('SRC_CAO_SLEEP_META_2025')
+    await expect(page.locator('.evidence-card')).toHaveCount(1)
+    await expect(page.locator('.evidence-card')).toContainText('EVID_SLEEP_CONTEXT')
+
+    await visitMissingDocument(page, missingPath)
     await waitForHydration(page)
     await expect(page.getByRole('heading', { level: 1, name: 'Evidence record not found' })).toBeVisible()
     await page.screenshot({ path: reviewPath('08-invalid-evidence-id.png'), fullPage: true })

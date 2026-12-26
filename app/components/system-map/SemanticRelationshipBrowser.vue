@@ -40,6 +40,7 @@ function relationshipDescription(item: SemanticRelationshipItem): string {
 
 function focusHeading(): void {
   heading.value?.focus({ preventScroll: true })
+  heading.value?.scrollIntoView?.({ block: 'nearest' })
 }
 
 defineExpose({ focusHeading })

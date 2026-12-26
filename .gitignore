@@ -7,3 +7,5 @@ dist/
 *.log
 playwright-report/
 test-results/
+/ADHD_02D.patch
+/ADHD_02D_static.zip

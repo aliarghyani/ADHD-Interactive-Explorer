@@ -76,6 +76,11 @@ export default defineNuxtConfig({
     colorMode: false,
   },
   css: ['~/assets/main.css', '~/assets/system-map.css'],
+  icon: {
+    customCollections: [{ prefix: 'explorer', dir: './app/assets/icons' }],
+    clientBundle: { includeCustomCollections: true },
+    provider: 'none',
+  },
   devtools: { enabled: false },
   app: {
     head: {

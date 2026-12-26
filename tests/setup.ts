@@ -27,4 +27,13 @@ config.global.stubs = {
   UButton: passThrough('button'),
   UCard: passThrough('section'),
   UTooltip: passThrough('span'),
+  UIcon: passThrough('span'),
+  USelect: defineComponent({
+    name: 'USelect',
+    props: { modelValue: { type: String, default: '' }, items: { type: Array, default: () => [] } },
+    emits: ['update:modelValue'],
+    setup(props) {
+      return () => h('button', { role: 'combobox' }, props.modelValue)
+    },
+  }),
 }
