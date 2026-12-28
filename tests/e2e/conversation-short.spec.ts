@@ -10,7 +10,7 @@ for (const locale of ['fa', 'en'] as const) {
     await expect(page.locator('main.conversation .primary')).toBeVisible()
   })
 
-  for (const width of [390, 900, 1440]) {
+  for (const width of [360, 390, 900, 1440]) {
     test(`${locale} conversation at ${width}px`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -52,7 +52,7 @@ export default defineNuxtConfig({
   // Resolve only the selected component so the release never imports draft copy or artwork.
   alias: {
     '#home-example': fileURLToPath(new URL(reviewShorts
-      ? './app/components/shorts/ConversationEntry.vue'
+      ? './app/components/shorts/ReviewShorts.vue'
       : './app/components/home/LibraryExample.vue', import.meta.url)),
   },
   modules: [
@@ -116,7 +116,10 @@ export default defineNuxtConfig({
         ...presentationRoutes,
         ...evidenceRoutes,
         ...supportingRoutes,
-        ...(reviewShorts ? ['/en/shorts/conversation', '/fa/shorts/conversation'] : []),
+        ...(reviewShorts ? [
+          '/en/shorts/conversation', '/fa/shorts/conversation',
+          '/en/shorts/social-feedback', '/fa/shorts/social-feedback',
+        ] : []),
       ],
     },
   },

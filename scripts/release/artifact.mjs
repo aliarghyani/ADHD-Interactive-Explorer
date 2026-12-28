@@ -25,6 +25,9 @@ try {
   if (!(await stat(output)).isDirectory()) throw new Error('Missing static output directory')
   const routes = await expectedRoutes(root)
   const artifactFiles = await files(output)
+  const shortAssets = new Set(await Promise.all(
+    (await files(path.join(root, 'app/assets/shorts'))).map(async file => sha256(await read(`app/assets/shorts/${file}`))),
+  ))
   for (const route of routes) {
     const relative = `${route.slice(1)}/index.html`
     if (!artifactFiles.includes(relative)) errors.push(`Missing route ${route}: ${relative}`)
@@ -35,10 +38,10 @@ try {
   if (!jsFiles.length || !cssFiles.length) errors.push('Missing fingerprinted JavaScript or CSS')
   if (!artifactFiles.includes('200.html') || !artifactFiles.includes('404.html')) errors.push('Missing static fallback document')
   for (const file of artifactFiles) {
-    if (/^(?:en\/|fa\/)?shorts(?:\/|\.|$)|^_nuxt\/conversation\./i.test(file)) errors.push(`Unexpected review short: ${file}`)
+    if (/^(?:en\/|fa\/)?shorts(?:\/|\.|$)|^_nuxt\/(?:conversation|social-(?:feedback|presentation|private))\./i.test(file)) errors.push(`Unexpected review short: ${file}`)
     if (/\.(?:html|js|json|css)$/.test(file)) {
       const source = await readFile(path.join(output, file), 'utf8')
-      if (/shorts\/conversation|conversation-entry|Educational draft pending scientific review|پیش‌نویس آموزشی در انتظار بازبینی علمی/.test(source)) {
+      if (/shorts\/|conversation-entry|feedback-entry|social-feedback|pending scientific review|پیش‌نویس آموزشی در انتظار بازبینی علمی|این عدد رو دوباره بررسی کنیم|double-check this number|یک جمله، دو موقعیت|One Sentence, Two Situations|چی داشتم می‌گفتم|What was I saying/i.test(source)) {
         errors.push(`Unexpected review content: ${file}`)
       }
     }
@@ -60,6 +63,9 @@ try {
     .filter(file => file !== 'release-manifest.json')
     .sort()
     .map(async file => [file, sha256(await readFile(path.join(output, file)))])))
+  for (const [file, hash] of Object.entries(outputFingerprints)) {
+    if (shortAssets.has(hash)) errors.push(`Unexpected review artwork: ${file}`)
+  }
   if (errors.length) throw new Error(errors.join('\n'))
   const release = {
     releaseId: `${manifest.knowledgeReleaseId}-${sha256(Buffer.from(JSON.stringify({ fingerprints, outputFingerprints }))).slice(0, 12)}`,

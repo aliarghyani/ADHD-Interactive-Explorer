@@ -3,15 +3,17 @@ defineProps<{
   image: string
   alt: string
   caption: string
+  context?: string
   interruption?: string
   returned?: boolean
 }>()
 </script>
 
 <template>
-  <figure class="short-scene" :class="{ interrupted: interruption, returned }">
-    <img :src="image" :alt="alt" width="1536" height="1024">
+  <figure class="short-scene" :class="{ interrupted: interruption, returned, contextual: context }">
+    <img :key="image" :src="image" :alt="alt" width="1536" height="1024">
     <figcaption aria-live="polite" aria-atomic="true">
+      <span v-if="context" class="context">{{ context }}</span>
       <span v-if="interruption" class="incoming">
         <span aria-hidden="true">☎</span>
         {{ interruption }}
@@ -79,5 +81,23 @@ figcaption {
   img { height: 76%; object-position: center; }
   figcaption { background: linear-gradient(transparent 44%, #0b1713 76%); }
   .dialogue { padding: .9rem; font-size: 1.15rem; }
+}
+.contextual { aspect-ratio: auto; background: #102a2b; }
+.contextual img {
+  position: static;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-position: center top;
+}
+.contextual figcaption {
+  position: static;
+  background: none;
+  padding: .8rem clamp(1rem, 3vw, 1.6rem);
+  gap: .2rem;
+}
+.context { color: #b9e6db; font-size: .96rem; font-weight: 500; }
+.contextual .dialogue { padding: 0; text-shadow: none; font-size: clamp(1.15rem, 3vw, 1.65rem); }
+@media (max-width: 40rem) {
+  .contextual img { aspect-ratio: 3 / 2; }
 }
 </style>

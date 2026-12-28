@@ -53,26 +53,26 @@ test('static cache policy applies to documents and asset classes', async ({ requ
   expect((await request.get('/favicon.svg')).headers()['cache-control']).toBe('public, max-age=0, must-revalidate')
 })
 
-test.describe('Conversation isolation in the static release', () => {
+test.describe('Shorts isolation in the static release', () => {
   test.skip(!process.env.PLAYWRIGHT_STATIC_ARTIFACT || process.env.ADHD_REVIEW_SHORTS === '1', 'Requires ordinary static output')
 
   for (const locale of ['en', 'fa'] as const) {
-    test(`${locale} keeps the bookmark and excludes the conversation`, async ({ page, request }) => {
+    test(`${locale} keeps the bookmark and excludes both shorts`, async ({ page, request }) => {
       await page.goto(`/${locale}`)
       await expect(page.locator('.app-shell')).toHaveAttribute('data-hydrated', 'true')
       await expect(page.locator('.library button')).toHaveCount(2)
       await expect(page.locator('a[href*="/shorts/"]')).toHaveCount(0)
-      const target = `/${locale}/shorts/conversation`
-      expect((await request.get(target)).status()).toBe(404)
-      const matches = await page.evaluate((path) => {
+      const targets = ['conversation', 'social-feedback'].map(slug => `/${locale}/shorts/${slug}`)
+      for (const target of targets) expect((await request.get(target)).status()).toBe(404)
+      const matches = await page.evaluate((paths) => {
         const root = document.querySelector('#__nuxt') as HTMLElement & {
           __vue_app__: { config: { globalProperties: { $router: {
             resolve: (path: string) => { matched: unknown[] }
           } } } }
         }
-        return root.__vue_app__.config.globalProperties.$router.resolve(path).matched.length
-      }, target)
-      expect(matches).toBe(0)
+        return paths.map(path => root.__vue_app__.config.globalProperties.$router.resolve(path).matched.length)
+      }, targets)
+      expect(matches).toEqual([0, 0])
     })
   }
 })
