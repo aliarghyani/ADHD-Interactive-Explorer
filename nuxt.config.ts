@@ -44,6 +44,7 @@ const supportingRoutes = ['en', 'fa'].flatMap((locale) => [
 ])
 const systemMapPageSource = 'pages/[locale]/map/[[nodeId]].vue'
 const desktopSystemMapSource = 'components/system-map/DesktopSystemMap.client.vue'
+const reviewShorts = process.env.ADHD_REVIEW_SHORTS === '1'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -52,18 +53,18 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@nuxtjs/i18n',
     (_options, nuxt) => {
-      if (nuxt.options.dev && process.env.ADHD_ENABLE_SPIKE === '1') return
-
       nuxt.hook('pages:extend', (pages) => {
-        // Remove the experimental pages before Nuxt generates its route tables.
-        function removeSpikePages(routes: typeof pages) {
+        function excludeUnpublishedPages(routes: typeof pages) {
           for (let index = routes.length - 1; index >= 0; index--) {
             const page = routes[index]
-            if (page?.file?.replaceAll('\\', '/').includes('/pages/[locale]/spike/')) routes.splice(index, 1)
-            else if (page?.children) removeSpikePages(page.children)
+            const file = page?.file?.replaceAll('\\', '/') ?? ''
+            const excludeSpike = file.includes('/pages/[locale]/spike/') && !(nuxt.options.dev && process.env.ADHD_ENABLE_SPIKE === '1')
+            const excludeShort = file.includes('/pages/[locale]/shorts/') && !reviewShorts
+            if (excludeSpike || excludeShort) routes.splice(index, 1)
+            else if (page?.children) excludeUnpublishedPages(page.children)
           }
         }
-        removeSpikePages(pages)
+        excludeUnpublishedPages(pages)
       })
     },
   ],
@@ -108,6 +109,7 @@ export default defineNuxtConfig({
         ...presentationRoutes,
         ...evidenceRoutes,
         ...supportingRoutes,
+        ...(reviewShorts ? ['/en/shorts/conversation', '/fa/shorts/conversation'] : []),
       ],
     },
   },

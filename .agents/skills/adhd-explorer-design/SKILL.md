@@ -37,6 +37,16 @@ Use current graph coverage where available, then directly read stale or uncovere
 - Reuse installed Nuxt UI controls and consult version-matched docs/source for new APIs. `USelect` handles keyboard/typeahead, selection, dismissal, and focus. Maintain a visible label, correct RTL portal direction, clear selected state, and a touch target of at least 44px.
 - Keep scientific English strings and identifiers isolated with `lang`, `dir`, or `bdi`; Persian interface copy follows RTL. Never mirror scientific graph coordinates or directionality to match the interface.
 
+## Interactive shorts
+
+Start with a recognizable everyday scene and one clear action. Let the reader explore an alternative outcome, then ask what might explain the difference. Keep the scientific detail optional and label draft content pending human review. Avoid scores, inferred traits and causal conclusions.
+
+Use the approved local artwork and a localized live caption. Preserve the active path when switching language. Keep replay, previous step and keyboard focus predictable. Check both outcomes with reduced motion and narrow screens.
+
+Use a contextual link after the outcome. Name the concept and destination, verify the canonical ID in knowledge and follow the localized route in the browser. The conversation pilot uses REG2. Reuse ShortScene for image and caption presentation, keeping story state and copy specific to each short.
+
+Enable the conversation review with ADHD_REVIEW_SHORTS=1 for development or a dedicated static review build. Verify both locales and keep review routes out of the ordinary release artifact.
+
 ## Map interaction contract
 
 The initial viewport should show useful explanatory concepts, while preserving the unselected state. Reset retains an active selection. Arrow navigation, one roving tab target, history, layer filtering, and the semantic browser must remain usable.
