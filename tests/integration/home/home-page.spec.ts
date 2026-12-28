@@ -69,7 +69,8 @@ describe('WP-07.6 Home integration boundaries', () => {
 
     expect(clientSources).not.toMatch(/VisualGraph|LayoutArtifact|elkjs|production-layout|features\/system-map|evidence\.json|sources\.json/)
     expect(readFileSync('features/home/home-safety.server.ts', 'utf8')).toContain('knowledge/source/safety/safety.json')
-    expect(readFileSync('app/pages/index.vue', 'utf8')).toContain('import.meta.server')
+    expect(readFileSync('app/pages/index.vue', 'utf8')).toContain('shellDisclaimer[currentLocale]')
+    expect(readFileSync('nuxt.config.ts', 'utf8')).toContain("shellDisclaimer: { en: getHomeSafetyText('en'), fa: getHomeSafetyText('fa') }")
   })
 
   it('mounts one route-aware product shell and removes the older map-local navigation', () => {

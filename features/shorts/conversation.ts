@@ -2,6 +2,7 @@
 export const conversationCopy = {
   fa: {
     heading: 'چی داشتم می‌گفتم؟',
+    start: 'شروع گفت‌وگو',
     alt: 'دو دوست در کافه با یکدیگر صحبت می‌کنند و یک گوشی روی میز است.',
     opening: '«دیروز رفتم یه نمایشگاه… یه چیز جالب دیدم که باید بهت بگم.»',
     call: 'تماس ورودی',
@@ -30,6 +31,7 @@ export const conversationCopy = {
   },
   en: {
     heading: 'What was I saying?',
+    start: 'Start the conversation',
     alt: 'Two friends talking at a café, with a phone on the table.',
     opening: '“I went to an exhibition yesterday… I saw something I wanted to tell you.”',
     call: 'Incoming call',

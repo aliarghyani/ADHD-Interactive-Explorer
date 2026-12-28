@@ -31,6 +31,7 @@ for (const locale of ['fa', 'en']) {
 }
 
 test('bookmark example switches without navigation', async ({ page }) => {
+  test.skip(process.env.ADHD_REVIEW_SHORTS === '1', 'The review build replaces the bookmark example')
   await page.goto('/fa')
   await expect(page.locator('.app-shell')).toHaveAttribute('data-hydrated', 'true', { timeout: 15000 })
   await page.getByRole('button', { name: 'بدون نشانک' }).click()

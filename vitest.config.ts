@@ -5,7 +5,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [vue()],
   resolve: {
-    alias: { '~': fileURLToPath(new URL('./app', import.meta.url)) },
+    alias: {
+      '~': fileURLToPath(new URL('./app', import.meta.url)),
+      '#home-example': fileURLToPath(new URL('./app/components/home/LibraryExample.vue', import.meta.url)),
+    },
   },
   test: {
     environment: 'happy-dom',

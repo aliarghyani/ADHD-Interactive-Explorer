@@ -45,7 +45,9 @@ Use the approved local artwork and a localized live caption. Preserve the active
 
 Use a contextual link after the outcome. Name the concept and destination, verify the canonical ID in knowledge and follow the localized route in the browser. The conversation pilot uses REG2. Reuse ShortScene for image and caption presentation, keeping story state and copy specific to each short.
 
-Enable the conversation review with ADHD_REVIEW_SHORTS=1 for development or a dedicated static review build. Verify both locales and keep review routes out of the ordinary release artifact.
+Enable the conversation review with ADHD_REVIEW_SHORTS=1 for development or a dedicated static review build. The build-time #home-example alias selects ConversationEntry in the hero for review and LibraryExample otherwise. Keep the hero actions, navigation, safety copy and four knowledge entries. Use one localized link with the shared artwork, everyday question and clear action.
+
+Keep Conversation-03C.html as the standalone reference with its embedded original. Share the optimized WebP between the homepage and ShortScene. Verify the bilingual path from Home through both outcomes to the selected REG2 node. Check the ordinary artifact for draft copy, links, routes and artwork, and exercise the bookmark there.
 
 ## Map interaction contract
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LibraryExample from './LibraryExample.vue'
+import HomeExample from '#home-example'
 import type { HomeContent } from '../../../features/home/home-content'
 import AppPageHeader from '../ui/AppPageHeader.vue'
 import AppPanel from '../ui/AppPanel.vue'
@@ -49,7 +49,7 @@ const entryIcons = { map: 'network', behaviours: 'eye', context: 'pin', presenta
           </NuxtLink>
         </div>
       </div>
-      <LibraryExample :locale="locale" />
+      <HomeExample :locale="locale" />
       <SafetyNotice :text="safetyText" kind="global">
         <template v-for="(part, index) in safetyParts()" :key="`${part}-${index}`">
           <BidiIsolation v-if="part === 'ADHD'" direction="ltr">ADHD</BidiIsolation>

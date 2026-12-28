@@ -35,7 +35,13 @@ try {
   if (!jsFiles.length || !cssFiles.length) errors.push('Missing fingerprinted JavaScript or CSS')
   if (!artifactFiles.includes('200.html') || !artifactFiles.includes('404.html')) errors.push('Missing static fallback document')
   for (const file of artifactFiles) {
-    if (/^(?:en\/|fa\/)?shorts(?:\/|\.|$)/i.test(file)) errors.push(`Unexpected review short: ${file}`)
+    if (/^(?:en\/|fa\/)?shorts(?:\/|\.|$)|^_nuxt\/conversation\./i.test(file)) errors.push(`Unexpected review short: ${file}`)
+    if (/\.(?:html|js|json|css)$/.test(file)) {
+      const source = await readFile(path.join(output, file), 'utf8')
+      if (/shorts\/conversation|conversation-entry|Educational draft pending scientific review|پیش‌نویس آموزشی در انتظار بازبینی علمی/.test(source)) {
+        errors.push(`Unexpected review content: ${file}`)
+      }
+    }
     if (/^(?:en\/|fa\/)?spike(?:\/|\.|$)/i.test(file)) errors.push(`Unexpected Spike artifact file: ${file}`)
     if (/\.(?:map|ts|vue|spec\.[cm]?js)$/.test(file) || /(^|\/)(?:node_modules|tests|knowledge|\.env)(\/|$)/.test(file)) errors.push(`Unexpected artifact file: ${file}`)
   }

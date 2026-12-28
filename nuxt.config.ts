@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { getHomeSafetyText } from './features/home/home-safety.server'
 
 const canonicalNodes = JSON.parse(
@@ -48,6 +49,12 @@ const reviewShorts = process.env.ADHD_REVIEW_SHORTS === '1'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+  // Resolve only the selected component so the release never imports draft copy or artwork.
+  alias: {
+    '#home-example': fileURLToPath(new URL(reviewShorts
+      ? './app/components/shorts/ConversationEntry.vue'
+      : './app/components/home/LibraryExample.vue', import.meta.url)),
+  },
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',

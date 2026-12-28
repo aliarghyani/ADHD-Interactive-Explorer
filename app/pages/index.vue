@@ -5,16 +5,7 @@ const { locale, t } = useI18n()
 
 const currentLocale = computed<'en' | 'fa'>(() => locale.value === 'fa' ? 'fa' : 'en')
 const content = computed(() => createHomeContent(t, currentLocale.value))
-const { data: safetyText } = await useAsyncData(
-  () => `home-safety-${currentLocale.value}`,
-  async () => {
-    if (import.meta.server) {
-      const { getHomeSafetyText } = await import('../../features/home/home-safety.server')
-      return getHomeSafetyText(currentLocale.value)
-    }
-    return ''
-  },
-)
+const { shellDisclaimer } = useAppConfig()
 
 useSeoMeta({
   title: () => t('home.metaTitle'),
@@ -29,7 +20,7 @@ useSeoMeta({
     <HomeExperience
       :locale="currentLocale"
       :content="content"
-      :safety-text="safetyText ?? ''"
+      :safety-text="shellDisclaimer[currentLocale]"
       :coming-soon-label="content.shell.comingSoonLabel"
       :live-label="t('home.shell.live')"
     />

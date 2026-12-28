@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import type { Locale } from '../../../domain'
 import { conversationCopy } from '../../../features/shorts/conversation'
-import photo from '../../assets/shorts/conversation.png'
+import photo from '../../assets/shorts/conversation.webp'
 import AppIcon from '../ui/AppIcon.vue'
 import AppPanel from '../ui/AppPanel.vue'
 import AppPageHeader from '../ui/AppPageHeader.vue'
