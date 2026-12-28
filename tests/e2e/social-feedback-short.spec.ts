@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { feedbackCopy } from '../../features/shorts/social-feedback'
+import { adhdStudy, feedbackCopy, generalStudies } from '../../features/shorts/social-feedback'
 
 test.skip(process.env.ADHD_REVIEW_SHORTS !== '1', 'Requires the dedicated review build')
 
@@ -48,8 +48,10 @@ for (const locale of ['fa', 'en'] as const) {
         await button.tap()
         await expect(page.locator('.context')).toHaveText(copy[setting].context)
       }
-      await page.locator('main summary').tap()
+      await page.getByText(copy.science, { exact: true }).tap()
       await expect(page.locator('main dl')).toBeVisible()
+      await page.getByText(copy.brain, { exact: true }).tap()
+      await expect(page.getByText(copy.amygdala)).toBeVisible()
       await page.locator('main .actions button').tap()
       await expect(page.locator('main details')).toHaveCount(0)
       await page.goto(`/${locale}`)
@@ -120,12 +122,30 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(main.locator('.dialogue')).toHaveText(copy.quote)
       await expect(image).toHaveAttribute('alt', copy.presentation.alt)
       await expect(main.locator('h2')).toHaveText(copy.why)
-      await expect(main.locator('details')).not.toHaveAttribute('open')
+      await expect(main.locator('details')).toHaveCount(3)
+      await expect(main.locator('details[open]')).toHaveCount(0)
       await capture('presentation')
       await page.keyboard.press('Tab')
-      await expect(main.locator('summary')).toBeFocused()
+      await expect(main.getByText(copy.science, { exact: true })).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(main.locator('dl')).toBeVisible()
+      await expect(main.getByText(copy.amygdala)).toBeHidden()
+      await page.keyboard.press('Tab')
+      await expect(main.getByText(copy.brain, { exact: true })).toBeFocused()
+      await page.keyboard.press('Space')
+      await expect(main.getByText(copy.amygdala)).toBeVisible()
+      await expect(main.getByText(copy.evaluation)).toBeVisible()
+      await page.keyboard.press('Tab')
+      await expect(main.getByText(copy.sources, { exact: true })).toBeFocused()
+      await page.keyboard.press('Enter')
+      const sources = main.locator('details a')
+      await expect(sources).toHaveCount(6)
+      for (const [index, study] of [...generalStudies, adhdStudy].entries()) {
+        await page.keyboard.press('Tab')
+        await expect(sources.nth(index)).toBeFocused()
+        await expect(sources.nth(index)).toHaveCSS('outline-style', 'solid')
+        await expect(sources.nth(index)).toContainText(study[locale])
+      }
       await capture('explanation')
       expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([])
       await page.locator('.app-shell__locale-link').click()
@@ -133,6 +153,9 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(page.locator('html')).toHaveAttribute('dir', other === 'fa' ? 'rtl' : 'ltr')
       await expect(caption).toContainText(feedbackCopy[other].presentation.context)
       await expect(main.locator('dl')).toBeVisible()
+      await expect(main.locator('details[open]')).toHaveCount(3)
+      await expect(main.getByText(feedbackCopy[other].evaluation)).toBeVisible()
+      await expect(sources.last()).toContainText(adhdStudy[other])
       await expect(main.locator('.explore')).toHaveAttribute('href', `/${other}/map/REG2`)
       await page.locator('.app-shell__locale-link').click()
       await before.click()
@@ -142,7 +165,8 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(before).toBeFocused()
       await expect(main.locator('details')).toHaveCount(0)
       await during.click()
-      await expect(main.locator('details')).not.toHaveAttribute('open')
+      await expect(main.locator('details')).toHaveCount(3)
+      await expect(main.locator('details[open]')).toHaveCount(0)
       if (width === 360 || width === 900) await before.click()
       await main.locator('.explore').click()
       await expect(page).toHaveURL(`/${locale}/map/REG2`)
