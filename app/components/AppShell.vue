@@ -263,6 +263,21 @@ function isCurrent(item: HomeNavigationItem): boolean {
   .app-shell__locale-link { grid-column: 2; grid-row: 1; }
   .app-shell__brand { gap: .4rem; font-size: .94rem; }
 }
+/* Keep the Persian navigation in two rows while Shabnam replaces the fallback. */
+@media (max-width: 32rem) {
+  .app-shell[dir="rtl"] .app-shell__nav ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .app-shell[dir="rtl"] .app-shell__nav-link {
+    display: flex;
+    justify-content: center;
+    min-height: 4rem;
+    padding-inline: .15rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
 .app-shell__nav-link--current { box-shadow: inset 0 -2px 0 var(--app-accent); }
 .app-shell__locale-link:hover { background: var(--app-accent-soft); }
 </style>

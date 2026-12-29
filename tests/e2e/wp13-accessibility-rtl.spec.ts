@@ -13,6 +13,35 @@ async function expectControlsResolve(page: Page): Promise<void> {
 }
 
 test.describe('WP-13 accessibility and RTL hardening', () => {
+  test('keeps Persian mobile navigation stable when local fonts arrive late', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    let releaseFonts!: () => void
+    const pending = new Promise<void>(resolve => { releaseFonts = resolve })
+    await page.route('**/*.woff2', async route => {
+      await pending
+      await route.continue()
+    })
+    const nav = page.locator('.app-shell__nav')
+    const top = () => page.locator('#main-content').evaluate(el => el.getBoundingClientRect().top)
+    let before: number
+    try {
+      await page.goto('/fa/evidence/EVID_STRESS_CONTEXT', { waitUntil: 'domcontentloaded' })
+      await expect(nav.getByRole('link')).toHaveCount(8)
+      before = await top()
+    } finally {
+      releaseFonts()
+    }
+    await page.evaluate(() => document.fonts.ready)
+    await waitForHydration(page)
+    expect(Math.abs(await top() - before)).toBeLessThan(1)
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 })
+      expect(await nav.getByRole('link').evaluateAll(links =>
+        links.every(link => link.scrollWidth <= link.clientWidth && link.clientHeight >= 44),
+      )).toBe(true)
+    }
+  })
+
   test('uses meaningful language names and preserves canonical route identity', async ({ page }) => {
     await page.goto('/en/map/BEH1')
     await waitForHydration(page)
