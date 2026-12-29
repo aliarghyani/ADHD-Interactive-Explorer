@@ -52,6 +52,11 @@ for (const locale of ['fa', 'en'] as const) {
       const scene = main.locator('figure')
       await scene.locator('img').evaluate(img => (img as HTMLImageElement).decode())
       await page.evaluate(() => document.fonts.ready)
+      const ratio = await scene.locator('img').evaluate((img: HTMLImageElement) => {
+        const { width, height } = img.getBoundingClientRect()
+        return width / height / (img.naturalWidth / img.naturalHeight)
+      })
+      expect(ratio).toBeCloseTo(1, 2)
       await expect(main.locator('details')).toHaveCount(0)
       await expect(main.locator('a')).toHaveCount(0)
       await page.screenshot({ path: info.outputPath('opening.png'), fullPage: true })

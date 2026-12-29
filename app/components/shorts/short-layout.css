@@ -1,0 +1,23 @@
+main {
+  max-width: 50rem;
+  margin: auto;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+main :deep(.app-page-header__title) { font-size: clamp(1.5rem, 3vw, 2.35rem); }
+.actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+button, .explore, summary { color: var(--app-accent-strong); min-height: 2.9rem; cursor: pointer; font-weight: 700; }
+button, .explore {
+  padding: .6rem 1rem;
+  line-height: 1.4;
+  border-radius: var(--app-radius-md);
+  border: 1px solid var(--app-border-strong);
+  color: var(--app-accent-strong);
+  background: white;
+}
+button:hover { background: var(--app-accent-soft); }
+.primary, button[aria-pressed="true"], .explore { background: var(--app-accent-strong); color: white; border-color: transparent; }
+.primary:hover, .explore:hover { background: var(--app-accent); }
+summary { padding: .75rem 0; }
+.explore { display: inline-flex; gap: .7rem; align-items: center; justify-content: center; }

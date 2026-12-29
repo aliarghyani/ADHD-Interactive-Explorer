@@ -101,15 +101,8 @@ async function replay() {
   </main>
 </template>
 
+<style scoped src="./short-layout.css"></style>
 <style scoped>
-.social-feedback {
-  max-width: 50rem;
-  margin: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-}
-.social-feedback :deep(.app-page-header__title) { font-size: clamp(1.5rem, 3vw, 2.35rem); }
 .situations {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -119,24 +112,10 @@ async function replay() {
   background: white;
   gap: .45rem;
 }
-button, .explore, summary { min-height: 2.9rem; cursor: pointer; font-weight: 700; color: var(--app-accent-strong); }
-button, .explore {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .45rem;
-  border-radius: var(--app-radius-md);
-  padding: .6rem .8rem;
-  line-height: 1.4;
-}
-button:hover { background: var(--app-accent-soft); }
-button[aria-pressed="true"], .explore { background: var(--app-accent-strong); color: white; }
-.explore:hover { background: var(--app-accent); }
 .draft { margin-top: -.5rem; color: var(--app-text-secondary); font-size: .875rem; }
 h2, p { margin-bottom: .65rem; }
 details { border-block-start: 1px solid var(--app-border); }
 details[open], details:last-of-type { margin-bottom: 1rem; }
-summary { padding: .75rem 0; }
 dl { display: grid; gap: .8rem; }
 dt { color: var(--app-navy); font-weight: 750; }
 details h3 { margin-block: .5rem .4rem; }
@@ -149,7 +128,7 @@ details a {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.actions { margin-top: 1rem; }
 @media (max-width: 32rem) {
   .situations button { font-size: .93rem; padding-inline: .35rem; gap: .2rem; }
   .actions > * { flex: 1 1 100%; }

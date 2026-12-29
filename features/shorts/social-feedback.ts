@@ -50,12 +50,12 @@ export const feedbackCopy = {
     private: {
       label: 'پیش از جلسه',
       context: 'همکارتان می‌خواهد در خلوت با شما جدول را مرور کند. می‌گوید…',
-      alt: 'همکارتان با مداد به نمودار روی میز اشاره می‌کند. صندلی‌های روبه‌رو خالی‌اند.',
+      alt: 'همکارتان رو به شما صحبت می‌کند و با مداد به نمودار روی میز اشاره می‌کند. صندلی‌های دو طرف او خالی‌اند.',
     },
     presentation: {
       label: 'هنگام ارائه',
       context: 'دارید گزارش را ارائه می‌دهید. همان همکار جلوی بقیه می‌گوید…',
-      alt: 'همان همکار به همان نمودار اشاره می‌کند. دو نفر روبه‌روی شما نشسته‌اند و گوش می‌دهند.',
+      alt: 'همان همکار با همان مداد به نمودار اشاره می‌کند. دو نفر در صندلی‌های دو طرف او نشسته‌اند و گوش می‌دهند.',
     },
     why: 'کلمات که عوض نشدند، پس چرا ممکن است احساس متفاوتی داشته باشیم؟',
     reflection: 'شاید در جمع این حرف را پیشنهاد کمک بدانید و در خلوت از خودتان بپرسید «یعنی به کارم شک دارد؟» شاید هم برعکس باشد، یا هر دو بار برایتان فرقی نکند.',
@@ -90,12 +90,12 @@ export const feedbackCopy = {
     private: {
       label: 'Before the meeting',
       context: 'Your colleague wants to review the table with you in private. They say…',
-      alt: 'Your colleague points a pencil at the printed chart. The chairs opposite you are empty.',
+      alt: 'Your colleague faces you and points a pencil at the chart on the table. The chairs on either side are empty.',
     },
     presentation: {
       label: 'During the presentation',
       context: 'You’re presenting the report. In front of the group, the same colleague says…',
-      alt: 'The same colleague points to the same chart. Two people sit across from you, listening.',
+      alt: 'The same colleague points a pencil at the same chart. Two people occupy the seats on either side and listen.',
     },
     why: 'The words haven’t changed. Why might it feel different?',
     reflection: 'In front of the group, you might hear an offer to help. In private, you might wonder, “Do they doubt my work?” It could go the other way, or feel the same both times.',

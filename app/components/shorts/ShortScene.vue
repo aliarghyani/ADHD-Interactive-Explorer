@@ -10,7 +10,7 @@ defineProps<{
 </script>
 
 <template>
-  <figure class="short-scene" :class="{ interrupted: interruption, returned, contextual: context }">
+  <figure class="short-scene" :class="{ interrupted: interruption, returned }">
     <img :key="image" :src="image" :alt="alt" width="1536" height="1024">
     <figcaption aria-live="polite" aria-atomic="true">
       <span v-if="context" class="context">{{ context }}</span>
@@ -29,39 +29,35 @@ defineProps<{
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--app-radius-lg);
-  background: #1a3028;
-  aspect-ratio: 16 / 9;
+  background: #102a2b;
 }
 img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .8s, filter .5s;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  transition: filter var(--app-motion-standard);
 }
-.interrupted img { transform: scale(1.05); filter: brightness(.7); }
-.returned img { transform: scale(1.1); filter: saturate(.8); }
+.interrupted img { filter: brightness(.7); }
+.returned img { filter: saturate(.8); }
 figcaption {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
-  background: linear-gradient(transparent 35%, rgb(10 22 17 / 94%));
+  padding: .8rem clamp(1rem, 3vw, 1.6rem);
+  gap: .2rem;
+  background: #102a2b;
   color: white;
   font-weight: 700;
 }
 .dialogue {
-  padding: clamp(1rem, 3vw, 1.6rem);
-  font-size: clamp(1.25rem, 3vw, 1.9rem);
-  line-height: 1.5;
-  text-shadow: 0 2px 8px black;
-}
+  font-size: clamp(1.15rem, 3vw, 1.65rem);
+  line-height: 1.5;}
 .incoming {
   position: absolute;
-  top: 17%;
+  bottom: calc(100% + 1rem);
   align-self: center;
   background: #f8f5e9;
   color: #14251e;
@@ -76,28 +72,5 @@ figcaption {
 @media (prefers-reduced-motion: reduce) {
   .incoming { animation: none; }
 }
-@media (max-width: 40rem) {
-  .short-scene { aspect-ratio: 4 / 5; }
-  img { height: 76%; object-position: center; }
-  figcaption { background: linear-gradient(transparent 44%, #0b1713 76%); }
-  .dialogue { padding: .9rem; font-size: 1.15rem; }
-}
-.contextual { aspect-ratio: auto; background: #102a2b; }
-.contextual img {
-  position: static;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-position: center top;
-}
-.contextual figcaption {
-  position: static;
-  background: none;
-  padding: .8rem clamp(1rem, 3vw, 1.6rem);
-  gap: .2rem;
-}
 .context { color: #b9e6db; font-size: .96rem; font-weight: 500; }
-.contextual .dialogue { padding: 0; text-shadow: none; font-size: clamp(1.15rem, 3vw, 1.65rem); }
-@media (max-width: 40rem) {
-  .contextual img { aspect-ratio: 3 / 2; }
-}
 </style>

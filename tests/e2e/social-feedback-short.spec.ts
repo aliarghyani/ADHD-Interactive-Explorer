@@ -93,6 +93,11 @@ for (const locale of ['fa', 'en'] as const) {
       const image = main.locator('img')
       const capture = async (name: string) => {
         await image.evaluate(img => (img as HTMLImageElement).decode())
+        const ratio = await image.evaluate((img) => {
+          const { width, height } = img.getBoundingClientRect()
+          return width / height / (img.naturalWidth / img.naturalHeight)
+        })
+        expect(ratio).toBeCloseTo(1, 2)
         await page.evaluate(() => document.fonts.ready)
         await page.evaluate(() => window.scrollTo(0, 0))
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -103,6 +108,7 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(before).toHaveAttribute('aria-pressed', 'true')
       await expect(caption).toHaveAttribute('aria-live', 'polite')
       await expect(caption).toHaveAttribute('aria-atomic', 'true')
+      await expect(image).toHaveAttribute('alt', copy.private.alt)
       await expect(caption).toContainText(copy.private.context)
       await expect(main.locator('.dialogue')).toHaveText(copy.quote)
       await expect(image).toHaveCSS('transition-duration', '0s')
@@ -159,6 +165,7 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(main.locator('.explore')).toHaveAttribute('href', `/${other}/map/REG2`)
       await page.locator('.app-shell__locale-link').click()
       await before.click()
+      await expect(image).toHaveAttribute('alt', copy.private.alt)
       await expect(caption).toContainText(copy.private.context)
       await expect(main.locator('dl')).toBeVisible()
       await main.locator('.actions button').click()

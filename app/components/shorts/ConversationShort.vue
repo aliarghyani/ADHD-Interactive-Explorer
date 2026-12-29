@@ -75,34 +75,14 @@ function advance() {
   </main>
 </template>
 
+<style scoped src="./short-layout.css"></style>
 <style scoped>
-.conversation {
-  max-width: 60rem;
-  margin: auto;
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-.conversation :deep(.app-page-header__title) { font-size: clamp(1.75rem, 4vw, 2.85rem); }
-.actions { display: flex; flex-wrap: wrap; gap: .65rem; }
-button, .explore, summary { min-height: 2.75rem; cursor: pointer; font-weight: 700; }
-button, .explore {
-  padding: .6rem 1rem;
-  border-radius: var(--app-radius-md);
-  border: 1px solid var(--app-border-strong);
-  color: var(--app-accent-strong);
-  background: white;
-}
-button:hover { background: var(--app-accent-soft); }
-.primary, .explore { background: var(--app-accent-strong); color: white; border-color: transparent; }
-.primary:hover, .explore:hover { background: var(--app-accent); }
 h2, h3 { margin-bottom: .45rem; }
 .concepts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-block: 1rem; }
 .concepts > div { background: var(--app-surface-quiet); border-radius: var(--app-radius-md); padding: 1rem; }
 details { border-block-start: 1px solid var(--app-border); padding-block-start: .5rem; }
-summary { color: var(--app-accent-strong); padding-block: .5rem; }
 details a { display: inline-block; padding-block: .6rem; text-decoration: underline; }
-.explore { display: inline-flex; gap: .7rem; align-items: center; margin-block-start: 1rem; }
+.explore { margin-block-start: 1rem; }
 @media (max-width: 40rem) {
   .concepts { grid-template-columns: 1fr; }
   .actions button { flex: 1 1 auto; }
