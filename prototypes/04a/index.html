@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>چی داشتم می‌گفتم؟</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/player.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 id="heading"></h1>
+      <button id="language" lang="en" dir="ltr">English</button>
+    </header>
+    <p id="error" role="alert" hidden></p>
+    <div class="screen">
+      <canvas width="1440" height="960" role="img" aria-labelledby="scene"></canvas>
+    </div>
+    <div class="controls">
+      <button id="play" disabled></button>
+      <button id="replay" disabled></button>
+      <input id="seek" dir="ltr" type="range" min="0" max="16" step="0.1" value="0" disabled>
+      <span id="clock" dir="ltr" aria-hidden="true">0:00 / 0:16</span>
+    </div>
+    <p id="scene" class="sr" role="status"></p>
+    <a id="action" hidden></a>
+    <p id="metaphor"></p>
+    <details>
+      <summary id="summary"></summary>
+      <ol id="story"></ol>
+      <p id="reason"></p>
+      <p id="explanation"></p>
+    </details>
+    <footer>
+      <strong id="draft"></strong>
+      <p id="note"></p>
+      <p id="disclaimer"></p>
+    </footer>
+  </main>
+</body>
+</html>

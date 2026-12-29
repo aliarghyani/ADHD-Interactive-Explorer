@@ -1,0 +1,64 @@
+@font-face {
+  font-family: Shabnam;
+  src: url(/Shabnam.woff2);
+}
+@font-face {
+  font-family: Shabnam;
+  src: url(/Shabnam-Bold.woff2);
+  font-weight: 700;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f7f5ef;
+  color: #172f40;
+  font: 1rem/1.75 system-ui, sans-serif;
+}
+:lang(fa) { font-family: Shabnam, sans-serif; }
+main { width: min(94%, 840px); margin: 0 auto; padding-block: 1rem 2rem; }
+header, .controls { display: flex; align-items: center; gap: .75rem; }
+header { justify-content: space-between; margin-block-end: 1rem; }
+h1 { font-size: clamp(1.35rem, 4vw, 2rem); margin: 0; line-height: 1.4; }
+button, a, summary { cursor: pointer; min-height: 44px; }
+button, a {
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 12px;
+  color: #005e59;
+  padding: .5rem 1rem;
+  background: #e2ece7;
+}
+button:hover { background: #cde2d9; }
+:focus-visible { outline: 3px solid #b44b12; outline-offset: 3px; }
+.screen {
+  aspect-ratio: 1.5;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0c202a;
+  box-shadow: 0 8px 26px #152b3921;
+}
+canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.controls { margin-top: 1rem; flex-wrap: wrap; }
+#play, a { color: white; background: #00635d; }
+#play { min-width: 6rem; }
+#play:hover, a:hover { background: #004d49; }
+input { flex: 1; min-width: 6rem; accent-color: #00635d; height: 44px; cursor: pointer; }
+#clock { font: .9rem system-ui; font-variant-numeric: tabular-nums; }
+a { display: block; text-align: center; margin-block-start: .75rem; text-decoration: none; }
+[hidden] { display: none; }
+#metaphor { margin-block: 1rem .5rem; }
+summary { color: #005e59; font-weight: bold; padding-block: .5rem; }
+footer { border-top: 1px solid #c3d1cf; padding-top: 1rem; font-size: .9rem; color: #405463; }
+footer p { margin-block: .4rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 600px) {
+  .screen { aspect-ratio: 1.15; }
+  .controls { gap: .4rem; }
+  #play, #replay { flex: 1; }
+  input { flex-basis: 65%; }
+}
+@media (max-width: 380px) {
+  h1 { font-size: 1.2rem; }
+  button { padding-inline: .6rem; }
+}
