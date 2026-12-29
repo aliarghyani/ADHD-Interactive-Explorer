@@ -234,7 +234,8 @@ function reset(): void {
       <AppPanel v-for="mapping in visibleMappings" :key="mapping.id" as="article" class="context-mapping">
         <div class="context-mapping__heading">
           <bdi dir="ltr" class="app-canonical-id">{{ mapping.id }}</bdi>
-          <span>{{ copy.qualitativeRole }}: <strong>{{ copy.roles[mapping.role] }}</strong></span>
+          <strong v-if="mapping.roleNote">{{ mapping.roleNote }}</strong>
+          <span v-else>{{ copy.qualitativeRole }}: <strong>{{ copy.roles[mapping.role] }}</strong></span>
         </div>
         <p>{{ mapping.explanation }}</p>
         <ol class="context-mapping__steps">

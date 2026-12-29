@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
+      '#stress-scope': fileURLToPath(new URL(process.env.ADHD_REVIEW_KNOWLEDGE === '1'
+        ? './knowledge/candidates/03h.ts'
+        : './knowledge/candidates/none.ts', import.meta.url)),
       '~': fileURLToPath(new URL('./app', import.meta.url)),
       '#home-example': fileURLToPath(new URL('./app/components/home/LibraryExample.vue', import.meta.url)),
     },

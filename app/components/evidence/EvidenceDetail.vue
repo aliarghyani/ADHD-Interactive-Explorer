@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { stressScope } from '#stress-scope'
 import type { EvidenceCopy } from '../../../features/evidence/copy'
 import { evidenceDisplayName, readableEvidenceContext, type EvidenceDetailModel } from '../../../features/evidence/model'
 import AppPageHeader from '../ui/AppPageHeader.vue'
@@ -7,7 +9,8 @@ import EvidenceBadge from '../ui/EvidenceBadge.vue'
 import SafetyNotice from '../ui/SafetyNotice.vue'
 import CitationSource from './CitationSource.vue'
 
-defineProps<{ locale: 'en' | 'fa', detail: EvidenceDetailModel, copy: EvidenceCopy, returnTarget?: string | null }>()
+const props = defineProps<{ locale: 'en' | 'fa', detail: EvidenceDetailModel, copy: EvidenceCopy, returnTarget?: string | null }>()
+const scope = computed(() => props.detail.id === 'EVID_STRESS_CONTEXT' ? stressScope[props.locale] : undefined)
 </script>
 
 <template>
@@ -31,6 +34,12 @@ defineProps<{ locale: 'en' | 'fa', detail: EvidenceDetailModel, copy: EvidenceCo
     <AppPanel as="section" class="evidence-detail__limitations" tone="secondary" labelledby="evidence-limitations-heading">
       <h2 id="evidence-limitations-heading">{{ copy.limitations }}</h2>
       <ul lang="en" dir="ltr"><li v-for="item in detail.limitations" :key="item">{{ item }}</li></ul>
+      <template v-if="scope">
+        <h3>{{ scope.status }}</h3>
+        <p>{{ scope.finding }} <a :href="scope.references.stress.href" lang="en" dir="ltr">{{ scope.references.stress.label }}</a></p>
+        <p>{{ scope.boundary }} <a :href="scope.references.boundary.href" lang="en" dir="ltr">{{ scope.references.boundary.label }}</a></p>
+        <p><bdi dir="ltr">CTX2 → REG2</bdi> · {{ scope.support }} {{ scope.limitation }}</p>
+      </template>
     </AppPanel>
 
     <AppPanel as="section" class="evidence-detail__context" labelledby="evidence-context-heading">
@@ -70,6 +79,7 @@ defineProps<{ locale: 'en' | 'fa', detail: EvidenceDetailModel, copy: EvidenceCo
 .evidence-detail__summary { font-size: 1.08rem; line-height: 1.8; }
 .evidence-detail__limitations { border-inline-start: 0.3rem solid var(--app-warning, #a16207); }
 .evidence-detail__limitations ul { display: grid; gap: var(--app-space-3); margin: 0; }
+.evidence-detail__limitations a { text-decoration: underline; text-underline-offset: .2em; }
 .evidence-detail__context dl, .evidence-detail__review dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--app-space-4); }
 .evidence-detail__context dt, .evidence-detail__review dt { color: var(--app-text-muted); font-size: 0.76rem; font-weight: 800; }
 .evidence-detail__context dd, .evidence-detail__review dd { margin: var(--app-space-1) 0 0; overflow-wrap: anywhere; }

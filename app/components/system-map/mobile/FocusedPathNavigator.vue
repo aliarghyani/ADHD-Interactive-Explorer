@@ -157,7 +157,7 @@ function relationshipDirection(item: SemanticRelationshipItem): string {
                   {{ item.relationshipType === 'FEEDBACK_WITH' ? copy.reciprocalDirection : copy.scientificDirection }}:
                   <bdi dir="ltr">{{ relationshipDirection(item) }}</bdi>
                 </span>
-                <span>{{ item.supportClassification }}</span>
+                <span>{{ item.supportNote ?? item.supportClassification }}</span>
               </NuxtLink>
               <details v-if="item.evidenceIds.length" class="mobile-focused-path__evidence-links">
                 <summary>{{ item.evidenceIds.length }} {{ copy.relationshipEvidence }}</summary>

@@ -10,6 +10,7 @@ import type {
 import { compactEvidenceMetadata, DomainLookupError } from '../../domain'
 import type { DomainLocalization } from '../../localization'
 import type { SafetyAccess } from '../../safety'
+import { stressScope } from '#stress-scope'
 
 type Fields = Readonly<Record<string, string | readonly string[]>>
 
@@ -44,6 +45,7 @@ export interface EvidencePreview {
 
 export interface BehaviourPathway {
   readonly id: ContentId
+  readonly reviewStatus?: string
   readonly explanation: string
   readonly scientificCaution: string
   readonly concepts: readonly BehaviourConcept[]
@@ -160,10 +162,14 @@ export function buildBehaviourDetail(
       throw new TypeError(`Pathway ${pathway.id} is inconsistent with Behaviour domain relationships`)
     }
     const localized = localization.getContent(pathway.contentId, locale)
+    const scope = stressScope[locale]
+    const proposed = scope?.explanations[pathway.contentId]
+    const caution = textField(localized.fields, 'scientificCaution')
     return Object.freeze({
       id: pathway.id,
-      explanation: textField(localized.fields, 'explanation'),
-      scientificCaution: textField(localized.fields, 'scientificCaution'),
+      reviewStatus: proposed ? scope?.status : undefined,
+      explanation: proposed ?? textField(localized.fields, 'explanation'),
+      scientificCaution: proposed && scope ? `${scope.caution} ${caution}` : caution,
       concepts: Object.freeze(concepts),
       evidenceEntries: Object.freeze(pathway.edgeIds.map((edgeId) => {
         const edge = repository.getEdge(edgeId)

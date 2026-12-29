@@ -192,6 +192,7 @@ function setDisclosure(section: string, event: Event): void {
     <template v-if="selectedPathway">
       <AppPanel as="section" class="behaviour-pathway" labelledby="selected-pathway-heading">
         <p class="behaviour-section-kicker">{{ copy.selectedPathway }}</p>
+        <p v-if="selectedPathway.reviewStatus"><strong>{{ selectedPathway.reviewStatus }}</strong></p>
         <h2 id="selected-pathway-heading">{{ selectedPathway.explanation }}</h2>
         <ol class="behaviour-pathway__steps">
           <li v-for="(concept, index) in selectedPathway.concepts" :key="concept.id">

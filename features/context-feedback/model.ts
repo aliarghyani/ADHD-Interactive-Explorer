@@ -10,6 +10,7 @@ import type {
 } from '../../domain'
 import type { DomainLocalization } from '../../localization'
 import type { SafetyAccess } from '../../safety'
+import { stressScope } from '#stress-scope'
 
 type Fields = Readonly<Record<string, string | readonly string[]>>
 
@@ -62,6 +63,7 @@ export interface ContextLibraryItem {
 
 export interface ContextMappingView {
   readonly id: ContentId
+  readonly roleNote?: string
   readonly role: ContextRole
   readonly explanation: string
   readonly context: ContextConcept
@@ -186,15 +188,19 @@ export function buildContextDetail(
       edge.targetId === mapping.behaviourId && edge.relationshipType === 'CONTRIBUTES_TO')
     if (!contextEdge || !behaviourEdge) throw new TypeError(`Context mapping ${mapping.id} is missing a canonical relationship`)
 
+    const scope = stressScope[locale]
+    const proposed = scope?.explanations[mapping.contentId]
     return Object.freeze({
       id: mapping.id,
+      roleNote: proposed && scope ? `${scope.status} · ${scope.role}` : undefined,
       role: contextRole(mapping.qualitativeRole),
-      explanation: textField(localization.getContent(mapping.contentId, locale).fields, 'explanation'),
+      explanation: proposed ?? textField(localization.getContent(mapping.contentId, locale).fields, 'explanation'),
       context: contextConcept,
       regulation,
       behaviour,
       contextEvidence: Object.freeze({
-        id: `edge:${contextEdge.id}`,
+        // Different mappings can share an edge. Only the invoking control is expanded.
+        id: `edge:${contextEdge.id}:${mapping.id}`,
         label: `${contextConcept.label} ${arrow} ${regulation.label}`,
         edgeId: contextEdge.id,
         relationshipType: contextEdge.relationshipType,

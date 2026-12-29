@@ -41,6 +41,9 @@ try {
     if (/^(?:en\/|fa\/)?shorts(?:\/|\.|$)|^_nuxt\/(?:conversation|social-(?:feedback|presentation|private))\./i.test(file)) errors.push(`Unexpected review short: ${file}`)
     if (/\.(?:html|js|json|css)$/.test(file)) {
       const source = await readFile(path.join(output, file), 'utf8')
+      if (/پیشنهاد در انتظار بازبینی علمی|Direct evidence covers only acute stress|استرس حاد ممکن است انجام تکالیف حافظهٔ کاری|Schweizer et al\. \(2019\)|pubmed\.ncbi\.nlm\.nih\.gov\/31021136/.test(source)) {
+        errors.push(`Unexpected knowledge candidate: ${file}`)
+      }
       if (/shorts\/|conversation-entry|feedback-entry|social-feedback|pending scientific review|پیش‌نویس آموزشی در انتظار بازبینی علمی|این عدد رو دوباره بررسی کنیم|double-check this number|یک جمله، دو موقعیت|One Sentence, Two Situations|چی داشتم می‌گفتم|What was I saying/i.test(source)) {
         errors.push(`Unexpected review content: ${file}`)
       }

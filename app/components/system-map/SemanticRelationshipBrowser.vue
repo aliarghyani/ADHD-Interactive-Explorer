@@ -112,6 +112,7 @@ defineExpose({ focusHeading })
                 </span>
                 <small>{{ relationshipLabel(item) }} · <span class="system-category" :class="categoryVisualTokens[item.category].className">{{ categoryLabel(item) }}</span></small>
                 <small>{{ relationshipDescription(item) }}</small>
+                <small v-if="item.supportNote">{{ item.supportNote }}</small>
                 <small v-if="item.evidenceIds.length">
                   <strong>{{ item.evidenceIds.length }}</strong> {{ copy.relationshipEvidence }}
                 </small>

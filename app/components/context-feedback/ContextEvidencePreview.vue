@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { stressEdgeNote } from '#stress-scope'
 import type { ContextCopy } from '../../../features/context-feedback/copy'
 import type { ContextEvidencePreview } from '../../../features/context-feedback/model'
 import AppPanel from '../ui/AppPanel.vue'
 import EvidenceBadge from '../ui/EvidenceBadge.vue'
 import SafetyNotice from '../ui/SafetyNotice.vue'
 
-defineProps<{
+const props = defineProps<{
   locale: 'en' | 'fa'
   returnPath: string
   entry: ContextEvidencePreview
@@ -17,6 +18,7 @@ defineProps<{
 defineEmits<{ close: [] }>()
 
 const heading = ref<HTMLElement | null>(null)
+const scopeNote = computed(() => stressEdgeNote(props.entry.edgeId, props.locale, true))
 
 function focusHeading(): void {
   heading.value?.focus({ preventScroll: true })
@@ -38,6 +40,7 @@ defineExpose({ focusHeading })
     </div>
     <p class="context-evidence__language">{{ copy.sourceLanguage }}</p>
     <SafetyNotice :text="safetyText" kind="evidence" />
+    <p v-if="scopeNote" class="context-evidence__relationship">{{ scopeNote }}</p>
     <p v-if="entry.relationshipLimitation" class="context-evidence__relationship" lang="en" dir="ltr">
       <strong>{{ copy.relationshipLimitation }}:</strong> {{ entry.relationshipLimitation }}
     </p>

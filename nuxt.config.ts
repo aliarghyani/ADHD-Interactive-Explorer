@@ -51,6 +51,9 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   // Resolve only the selected component so the release never imports draft copy or artwork.
   alias: {
+    '#stress-scope': fileURLToPath(new URL(process.env.ADHD_REVIEW_KNOWLEDGE === '1'
+      ? './knowledge/candidates/03h.ts'
+      : './knowledge/candidates/none.ts', import.meta.url)),
     '#home-example': fileURLToPath(new URL(reviewShorts
       ? './app/components/shorts/ReviewShorts.vue'
       : './app/components/home/LibraryExample.vue', import.meta.url)),

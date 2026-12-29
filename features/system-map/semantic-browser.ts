@@ -9,6 +9,7 @@ import type {
   RelationshipType,
 } from '../../domain'
 import type { DomainLocalization } from '../../localization'
+import { stressEdgeNote } from '#stress-scope'
 
 export interface SemanticRelationshipItem {
   readonly edgeId: RelationshipEdgeId
@@ -20,6 +21,7 @@ export interface SemanticRelationshipItem {
   readonly relationshipType: RelationshipType
   readonly evidenceIds: readonly EvidenceId[]
   readonly supportClassification: string
+  readonly supportNote?: string
 }
 
 export interface SemanticRelationshipModel {
@@ -67,6 +69,7 @@ function relationshipItem(
     relationshipType: edge.relationshipType,
     evidenceIds: edge.evidenceIds,
     supportClassification: edge.supportClassification,
+    supportNote: stressEdgeNote(edge.id, locale),
   })
 }
 

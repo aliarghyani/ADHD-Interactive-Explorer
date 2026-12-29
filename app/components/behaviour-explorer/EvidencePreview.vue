@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { stressEdgeNote } from '#stress-scope'
 import type { EvidencePreview } from '../../../features/behaviour-explorer/model'
 import type { BehaviourCopy } from '../../../features/behaviour-explorer/copy'
 import AppPanel from '../ui/AppPanel.vue'
 import EvidenceBadge from '../ui/EvidenceBadge.vue'
 import SafetyNotice from '../ui/SafetyNotice.vue'
 
-defineProps<{
+const props = defineProps<{
   locale: 'en' | 'fa'
   returnPath: string
   entry: EvidencePreview
@@ -17,6 +18,7 @@ defineProps<{
 defineEmits<{ close: [] }>()
 
 const heading = ref<HTMLElement | null>(null)
+const scopeNote = computed(() => stressEdgeNote(props.entry.edgeId, props.locale, true))
 
 function focusHeading(): void {
   heading.value?.focus({ preventScroll: true })
@@ -43,6 +45,7 @@ defineExpose({ focusHeading })
     <p class="behaviour-evidence__language">{{ copy.sourceLanguage }}</p>
     <SafetyNotice :text="safetyText" kind="evidence" />
 
+    <p v-if="scopeNote" class="behaviour-evidence__relationship">{{ scopeNote }}</p>
     <p v-if="entry.relationshipLimitation" class="behaviour-evidence__relationship" lang="en" dir="ltr">
       <strong>{{ copy.relationshipLimitation }}:</strong> {{ entry.relationshipLimitation }}
     </p>
