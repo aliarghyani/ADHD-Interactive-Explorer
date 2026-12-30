@@ -21,3 +21,5 @@ strong { display: block; font-size: 1.15rem; line-height: 1.4; }
   font-weight: 700;
   font-size: .95rem;
 }
+
+.conversation-entry img { aspect-ratio: 3 / 2; object-fit: cover; object-position: center 43%; }

@@ -58,11 +58,14 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(page.locator('.app-shell')).toHaveAttribute('data-hydrated', 'true')
       await page.locator('.conversation-entry').tap()
       const primary = page.locator('main .primary')
-      await primary.tap()
-      await expect(page.locator('.incoming')).toBeVisible()
-      await primary.tap()
+      for (let step = 2; step <= 8; step++) {
+        await primary.tap()
+        await expect(page.locator('.stage img.active')).toHaveAttribute('src', new RegExp('0' + step + '-'))
+      }
       await expect(page.locator('main .explore')).toBeVisible()
-      await page.locator('main .actions button').last().tap()
+      await page.locator('main .compare').tap()
+      await expect(page.locator('.stage img.active')).toHaveAttribute('src', /03-listener/)
+      await primary.tap()
       await expect(page.locator('.dialogue')).toContainText(locale === 'fa' ? 'تهران' : 'Tehran')
     })
   })

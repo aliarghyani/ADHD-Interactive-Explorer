@@ -43,11 +43,21 @@ Start with a recognizable everyday scene and one clear action. Let the reader ex
 
 Use the approved local artwork and a localized live caption. Preserve the active path when switching language. Keep replay, previous step and keyboard focus predictable. Check both outcomes with reduced motion and narrow screens.
 
-Use a contextual link after the outcome. Name the concept and destination, verify the canonical ID in knowledge and follow the localized route in the browser. The conversation pilot uses REG2. Reuse ShortScene for image and caption presentation, keeping story state and copy specific to each short.
+Use a contextual link after the outcome. Name the concept and destination, verify the canonical ID in knowledge and follow the localized route in the browser. The conversation pilot uses REG2. Use ShortScene for the social-feedback stills. Use VisualStoryPlayer for ordered visual stories with two paths.
 
-Enable the conversation review with ADHD_REVIEW_SHORTS=1 for development or a dedicated static review build. The build-time #home-example alias selects ConversationEntry in the hero for review and LibraryExample otherwise. Keep the hero actions, navigation, safety copy and four knowledge entries. Use one localized link with the shared artwork, everyday question and clear action.
+Enable the conversation review with ADHD_REVIEW_SHORTS=1 for development or a dedicated static review build. The build-time #home-example alias selects ReviewShorts in the hero for review and LibraryExample otherwise. Keep the hero actions, navigation, safety copy and four knowledge entries. Use one localized link per short with the shared artwork, everyday question and clear action.
 
-Keep Conversation-03C.html as the standalone reference with its embedded original. Share the optimized WebP between the homepage and ShortScene. Verify the bilingual path from Home through both outcomes to the selected REG2 node. Check the ordinary artifact for draft copy, links, routes and artwork, and exercise the bookmark there.
+Keep Conversation-03C.html as the standalone reference with its embedded original. Share the opening WebP between the homepage and the conversation player. Verify the bilingual path from Home through both outcomes to the selected REG2 node. Check the ordinary artifact for draft copy, links, routes and artwork, and exercise the bookmark there.
+
+## Interactive visual stories
+
+Keep the story order, dialogue, descriptions, provenance and scientific copy in the feature. Pass two localized sequences to VisualStoryPlayer and supply the ending through its slot. Keep path and step stable across language switches. Repeated images may have different dialogue. Compare by returning to the last shared step reached. Replay the selected path from its first step.
+
+Use the supplied WebPs under app/assets/shorts. Verify byte hashes, dimensions and dialogue against the handoff and readable reference. Resolve corrupted text against the reference before shipping. Keep full art in a fixed-size stage with object-fit contain and a separate live caption. Preserve the previous picture until the target decodes, then update the image, caption and progress together. Disable fades for reduced motion.
+
+Check generated HTML for automatic image prefetch hints. Let the player request adjacent frames and use browser resource timings to measure actual bytes and request counts. Test a delayed response, failed decode and replay. Capture screenshots from the top of the document and compare stage bounds in document coordinates so scrolling does not look like layout shift.
+
+Verify both directions with keyboard and touch, including native vertical scrolling. Exercise both endings and language switches at 360, 390, 900 and 1440 px. Use the existing review-only gate and verify production isolation by route, draft text and artwork hash. Keep scientific review pending until explicitly accepted.
 
 ## Map interaction contract
 

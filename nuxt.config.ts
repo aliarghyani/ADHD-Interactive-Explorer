@@ -131,6 +131,15 @@ export default defineNuxtConfig({
   },
   hooks: {
     'build:manifest': (manifest) => {
+      // The player requests its neighbors. Avoid prefetching the entire story
+      // from the home and conversation chunks before the reader takes a step.
+      for (const [source, asset] of Object.entries(manifest)) {
+        if (!/^assets\/shorts\/0[1-8]-.*\.webp$/.test(source)) continue
+        asset.prefetch = false
+        const fingerprinted = manifest[asset.file]
+        if (fingerprinted) fingerprinted.prefetch = false
+      }
+
       const systemMapPage = manifest[systemMapPageSource]
 
       // The desktop graph is a real dynamic import, but an SSR resource hint would
