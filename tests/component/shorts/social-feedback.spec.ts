@@ -1,5 +1,5 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ReviewShorts from '../../../app/components/shorts/ReviewShorts.vue'
 import SocialFeedbackShort from '../../../app/components/shorts/SocialFeedbackShort.vue'
 import { feedbackCopy } from '../../../features/shorts/social-feedback'
@@ -14,17 +14,25 @@ describe('Social feedback review', () => {
     ])
   })
 
+  beforeEach(() => {
+    vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined)
+  })
+  afterEach(() => vi.restoreAllMocks())
+
   it.each(['en', 'fa'] as const)('keeps the words fixed and waits for comparison in %s', async (locale) => {
     const wrapper = mount(SocialFeedbackShort, { props: { locale }, global })
     const quote = locale === 'fa' ? '«این عدد رو دوباره بررسی کنیم.»' : '“Let’s double-check this number.”'
     const [before, during] = wrapper.findAll('button')
-    const first = wrapper.get('img').attributes('src')
+    const first = wrapper.get('img.active').attributes('src')
     await before!.trigger('click')
+    await flushPromises()
     expect(wrapper.find('h2,details,a').exists()).toBe(false)
     expect(wrapper.get('.dialogue').text()).toBe(quote)
     await during!.trigger('click')
+    await flushPromises()
     expect(wrapper.get('.dialogue').text()).toBe(quote)
-    expect(wrapper.get('img').attributes('src')).not.toBe(first)
+    expect(wrapper.get('img.active').attributes('src')).not.toBe(first)
+    expect(wrapper.get('img.active').attributes('alt')).toBe(feedbackCopy[locale].presentation.alt)
     expect(wrapper.get('h2').text()).toBe(feedbackCopy[locale].why)
     const copy = feedbackCopy[locale]
     expect(wrapper.text()).toContain(copy.comparison)
@@ -51,10 +59,38 @@ describe('Social feedback review', () => {
     const other = locale === 'fa' ? 'en' : 'fa'
     await wrapper.setProps({ locale: other })
     expect(wrapper.get('.context').text()).toBe(feedbackCopy[other].presentation.context)
+    expect(wrapper.get('img.active').attributes('alt')).toBe(feedbackCopy[other].presentation.alt)
     await before!.trigger('click')
-    expect(wrapper.get('img').attributes('src')).toBe(first)
+    await flushPromises()
+    expect(wrapper.get('img.active').attributes('src')).toBe(first)
     expect(wrapper.get('h2').text()).toBe(feedbackCopy[other].why)
     await wrapper.get('.actions button').trigger('click')
+    await flushPromises()
     expect(wrapper.find('h2,details,a').exists()).toBe(false)
+  })
+
+  it('only unlocks the explanation after the selected image decodes', async () => {
+    const wrapper = mount(SocialFeedbackShort, { props: { locale: 'en' }, global })
+    const [before, during] = wrapper.findAll('button')
+    vi.mocked(HTMLImageElement.prototype.decode).mockRejectedValueOnce(new Error())
+    await during!.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role=alert]').text()).toBe(feedbackCopy.en.failed)
+    expect(wrapper.get('img.active').attributes('alt')).toBe(feedbackCopy.en.private.alt)
+    expect(wrapper.get('.context').text()).toBe(feedbackCopy.en.private.context)
+    expect(wrapper.find('details').exists()).toBe(false)
+    let release!: () => void
+    const delayed = new Promise<void>((resolve) => { release = resolve })
+    vi.mocked(HTMLImageElement.prototype.decode).mockReturnValueOnce(delayed)
+    await during!.trigger('click')
+    await before!.trigger('click')
+    release()
+    await flushPromises()
+    expect(before!.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('details').exists()).toBe(false)
+    await during!.trigger('click')
+    await flushPromises()
+    expect(wrapper.get('img.active').attributes('alt')).toBe(feedbackCopy.en.presentation.alt)
+    expect(wrapper.find('details').exists()).toBe(true)
   })
 })

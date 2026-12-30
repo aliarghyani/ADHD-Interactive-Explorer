@@ -47,6 +47,7 @@ export const feedbackCopy = {
     draft: 'در انتظار بازبینی علمی · تصاویر موقت',
     quote: '«این عدد رو دوباره بررسی کنیم.»',
     choose: 'موقعیت را عوض کنید',
+    failed: 'تصویر بارگیری نشد. دوباره تلاش کنید.',
     private: {
       label: 'پیش از جلسه',
       context: 'همکارتان می‌خواهد در خلوت با شما جدول را مرور کند. می‌گوید…',
@@ -87,6 +88,7 @@ export const feedbackCopy = {
     draft: 'Pending scientific review · Temporary images',
     quote: '“Let’s double-check this number.”',
     choose: 'Switch situations',
+    failed: 'The image could not load. Please try again.',
     private: {
       label: 'Before the meeting',
       context: 'Your colleague wants to review the table with you in private. They say…',

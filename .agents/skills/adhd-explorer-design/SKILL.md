@@ -43,7 +43,7 @@ Start with a recognizable everyday scene and one clear action. Let the reader ex
 
 Use the approved local artwork and a localized live caption. Preserve the active path when switching language. Keep replay, previous step and keyboard focus predictable. Check both outcomes with reduced motion and narrow screens.
 
-Use a contextual link after the outcome. Name the concept and destination, verify the canonical ID in knowledge and follow the localized route in the browser. The conversation pilot uses REG2. Use ShortScene for the social-feedback stills. Use VisualStoryPlayer for ordered visual stories with two paths.
+Use a contextual link after the outcome. Name the concept and destination, verify the canonical ID in knowledge and follow the localized route in the browser. The conversation pilot uses REG2. Use VisualStoryPlayer for both stories. For the social-feedback comparison, pass one sequence with two selectable stills and provide the controls slot. Keep direct selection, the unchanged quote and the optional explanation in the social story. Switch the image and context together after decoding and retain the explanation until replay. Use the two-path controls for the conversation.
 
 Enable the conversation review with ADHD_REVIEW_SHORTS=1 for development or a dedicated static review build. The build-time #home-example alias selects ReviewShorts in the hero for review and LibraryExample otherwise. Keep the hero actions, navigation, safety copy and four knowledge entries. Use one localized link per short with the shared artwork, everyday question and clear action.
 

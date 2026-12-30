@@ -2,15 +2,17 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import type { Locale } from '../../../domain'
 
-type Step = { src: string, alt: string, line: string }
-type Path = { switchLabel: string, steps: readonly Step[] }
+type Step = { src: string, alt: string, line: string, context?: string }
+type Path = { switchLabel?: string, steps: readonly Step[] }
 
 const props = defineProps<{
   locale: Locale
-  paths: readonly [Path, Path]
-  controls: { next: string, back: string, restart: string, failed: string }
+  sceneId?: string
+  paths: readonly [Path, Path?]
+  controls: { failed: string, next?: string, back?: string, restart?: string }
 }>()
 
+const emit = defineEmits<{ change: [index: number] }>()
 const pathIndex = ref(0)
 const index = ref(0)
 const path = computed(() => props.paths[pathIndex.value]!)
@@ -31,24 +33,37 @@ let navigation = 0
 let pending: number | undefined
 
 function preload() {
+  // Direct choices load on selection. A sequence can anticipate the next step.
+  if (props.paths.length === 1) return
   const steps = path.value.steps
   for (const neighbor of [steps[index.value - 1], steps[index.value + 1]]) {
     if (neighbor) requested.value.add(neighbor.src)
   }
 }
 
-onMounted(preload)
+function onImageError(src: string) {
+  if (src !== current.value.src || pending !== undefined) return
+  failed.value = true
+  requested.value.delete(src)
+}
+
+onMounted(() => {
+  // The initial SSR image can fail before hydration attaches the listener.
+  const initial = stage.value?.querySelector<HTMLImageElement>('img.active')
+  if (initial?.complete && !initial.naturalWidth) onImageError(current.value.src)
+  preload()
+})
 
 async function show(position: number, branch = pathIndex.value) {
   const target = props.paths[branch]!.steps[position]
-  if (!target) return
+  if (!target) return false
   const ticket = ++navigation
   pending = position
   failed.value = false
   requested.value.add(target.src)
   await nextTick()
   const image = Array.from(stage.value?.querySelectorAll('img') ?? []).find(img => img.getAttribute('src') === target.src)
-  if (!image) return
+  if (!image) return false
   try {
     await image.decode()
   }
@@ -58,21 +73,24 @@ async function show(position: number, branch = pathIndex.value) {
       failed.value = true
       requested.value.delete(target.src)
     }
-    return
+    return false
   }
-  if (ticket !== navigation) return
+  if (ticket !== navigation) return false
   pending = undefined
   previous.value = current.value.src
   index.value = position
   pathIndex.value = branch
+  emit('change', position)
   preload()
   await nextTick()
   primary.value?.focus({ preventScroll: true })
+  return true
 }
 
 function compare() {
   const branch = 1 - pathIndex.value
-  const other = props.paths[branch]!.steps
+  const other = props.paths[branch]?.steps
+  if (!other) return
   let shared = 0
   while (shared < index.value && path.value.steps[shared + 1]?.src === other[shared + 1]?.src) shared++
   void show(shared, branch)
@@ -92,7 +110,7 @@ function onKey(event: KeyboardEvent) {
 
 let start: { x: number, y: number, id: number } | undefined
 function onStart(event: PointerEvent) {
-  if (event.pointerType !== 'touch' || !event.isPrimary) return
+  if (props.paths.length === 1 || event.pointerType !== 'touch' || !event.isPrimary) return
   start = { x: event.clientX, y: event.clientY, id: event.pointerId }
   stage.value?.setPointerCapture(event.pointerId)
 }
@@ -107,8 +125,9 @@ function onEnd(event: PointerEvent) {
 </script>
 
 <template>
-  <div class="player" :dir="rtl ? 'rtl' : 'ltr'" :lang="locale">
-    <figure>
+  <div class="player" :class="{ choices: $slots.controls }" :dir="rtl ? 'rtl' : 'ltr'" :lang="locale">
+    <slot name="controls" :index="index" :show="show" />
+    <figure :id="sceneId">
       <div
         ref="stage" class="stage"
         @pointerdown="onStart" @pointerup="onEnd" @pointercancel="start = undefined"
@@ -119,19 +138,21 @@ function onEnd(event: PointerEvent) {
           :alt="src === current.src ? current.alt : ''"
           :aria-hidden="src !== current.src"
           :fetchpriority="src === current.src ? 'high' : 'low'"
+          @error="onImageError(src)"
         >
       </div>
       <figcaption aria-live="polite" aria-atomic="true">
-        <span class="progress">
+        <span v-if="!$slots.controls" class="progress">
           <span class="dots" aria-hidden="true">
             <i v-for="n in path.steps.length" :key="n" :class="{ filled: n <= index + 1 }" />
           </span>
           {{ count }}
         </span>
+        <span v-if="current.context" class="context">{{ current.context }}</span>
         <span class="dialogue">{{ current.line }}</span>
       </figcaption>
     </figure>
-    <div class="actions" @keydown="onKey">
+    <div v-if="!$slots.controls" class="actions" @keydown="onKey">
       <button ref="primary" type="button" class="primary" @click="last ? show(0) : move(true)">
         {{ last ? controls.restart : controls.next }}
       </button>
@@ -140,8 +161,9 @@ function onEnd(event: PointerEvent) {
       <button v-if="index && !last" type="button" class="restart" @click="show(0)">{{ controls.restart }}</button>
       <p v-if="failed" role="alert">{{ controls.failed }}</p>
     </div>
-    <div v-if="last" class="ending">
-      <slot name="ending" :path-index="pathIndex" />
+    <p v-if="failed && $slots.controls" role="alert">{{ controls.failed }}</p>
+    <div v-if="last || $slots.controls" class="ending">
+      <slot name="ending" :path-index="pathIndex" :show="show" />
     </div>
   </div>
 </template>
@@ -199,6 +221,28 @@ figcaption { align-self: end; }
 .actions .restart { background: transparent; border-color: transparent; }
 .actions button:disabled { opacity: .6; cursor: default; }
 .ending { grid-column: 1 / -1; }
+.choices {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.choices figure {
+  display: block;
+  border-radius: var(--app-radius-lg);
+  overflow: hidden;
+  background: #102a2b;
+}
+.choices .stage {
+  grid-row: auto;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 0;
+  touch-action: auto;
+}
+.choices img { transition: none; }
+.choices figcaption { display: block; padding: .8rem clamp(1rem, 3vw, 1.6rem); color: white; }
+.context { display: block; color: #b9e6db; font-size: .96rem; font-weight: 500; }
+.choices .dialogue { min-height: 0; font-size: clamp(1.15rem, 3vw, 1.65rem); line-height: 1.5; }
 @media (max-width: 42rem) {
   .player { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
   .stage {

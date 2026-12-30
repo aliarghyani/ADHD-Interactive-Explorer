@@ -5,11 +5,16 @@ import { adhdStudy, feedbackCopy, generalStudies } from '../../features/shorts/s
 test.skip(process.env.ADHD_REVIEW_SHORTS !== '1', 'Requires the dedicated review build')
 
 test('a slow second image never pairs the first photo with the new caption', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('.webp')) requests.push(request.url())
+  })
   await page.goto('/en/shorts/social-feedback')
   await expect(page.locator('.app-shell')).toHaveAttribute('data-hydrated', 'true')
-  const image = page.locator('#feedback-scene img')
+  const image = page.locator('#feedback-scene img.active')
   await image.evaluate(img => (img as HTMLImageElement).decode())
-  const original = await image.elementHandle()
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('social-private')
   let release!: () => void
   const pending = new Promise<void>((resolve) => { release = resolve })
   await page.route('**/social-presentation*.webp', async (route) => {
@@ -20,14 +25,40 @@ test('a slow second image never pairs the first photo with the new caption', asy
     const request = page.waitForRequest('**/social-presentation*.webp')
     await page.getByRole('button', { name: feedbackCopy.en.presentation.label }).click()
     await request
-    await expect(page.locator('.context')).toHaveText(feedbackCopy.en.presentation.context)
-    expect(await original!.evaluate(img => img.isConnected)).toBe(false)
-    await expect(image).toHaveAttribute('src', /social-presentation/)
+    await expect(page.locator('.context')).toHaveText(feedbackCopy.en.private.context)
+    await expect(image).toHaveAttribute('src', /social-private/)
+    await expect(page.locator('main details')).toHaveCount(0)
   }
   finally {
     release()
   }
+  await expect(image).toHaveAttribute('src', /social-presentation/)
+  await expect(image).toHaveCSS('transition-duration', '0s')
+  await expect(image).toHaveCSS('opacity', '1')
+  await expect(page.locator('.context')).toHaveText(feedbackCopy.en.presentation.context)
+  await expect(page.locator('main details')).toHaveCount(3)
   await image.evaluate(img => (img as HTMLImageElement).decode())
+  await page.getByRole('button', { name: feedbackCopy.en.private.label }).click()
+  await expect(image).toHaveAttribute('src', /social-private/)
+  expect(requests).toHaveLength(2)
+  const sizes = await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.endsWith('.webp'))
+    .map(entry => (entry as PerformanceResourceTiming).encodedBodySize))
+  expect(sizes).toEqual([157572, 154718])
+})
+
+test('the first situation can be retried after a failed image request', async ({ page }) => {
+  const firstFrame = '**/social-private*.webp'
+  await page.route(firstFrame, route => route.abort())
+  await page.goto('/en/shorts/social-feedback')
+  await expect(page.locator('.app-shell')).toHaveAttribute('data-hydrated', 'true')
+  await expect(page.locator('main [role=alert]')).toHaveText(feedbackCopy.en.failed)
+  await page.unroute(firstFrame)
+  await page.getByRole('button', { name: feedbackCopy.en.private.label }).click()
+  const image = page.locator('#feedback-scene img.active')
+  await image.evaluate(img => (img as HTMLImageElement).decode())
+  await expect(image).toHaveAttribute('alt', feedbackCopy.en.private.alt)
+  await expect(page.locator('main [role=alert], main details')).toHaveCount(0)
 })
 
 for (const locale of ['fa', 'en'] as const) {
@@ -93,7 +124,7 @@ for (const locale of ['fa', 'en'] as const) {
       const before = main.getByRole('button', { name: copy.private.label })
       const during = main.getByRole('button', { name: copy.presentation.label })
       const caption = main.locator('figcaption')
-      const image = main.locator('img')
+      const image = main.locator('img.active')
       const capture = async (name: string) => {
         await image.evaluate(img => (img as HTMLImageElement).decode())
         const ratio = await image.evaluate((img) => {
@@ -109,6 +140,9 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(main.locator('h1')).toHaveText(copy.question)
       await expect(main.locator('h2, details, a')).toHaveCount(0)
       await expect(before).toHaveAttribute('aria-pressed', 'true')
+      await expect(main.locator('.progress, .primary, .compare')).toHaveCount(0)
+      await expect(before).toHaveAttribute('aria-controls', 'feedback-scene')
+      await expect(during).toHaveAttribute('aria-controls', 'feedback-scene')
       await expect(caption).toHaveAttribute('aria-live', 'polite')
       await expect(caption).toHaveAttribute('aria-atomic', 'true')
       await expect(image).toHaveAttribute('alt', copy.private.alt)
@@ -130,6 +164,7 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(caption).toContainText(copy.presentation.context)
       await expect(main.locator('.dialogue')).toHaveText(copy.quote)
       await expect(image).toHaveAttribute('alt', copy.presentation.alt)
+      await expect(main.locator('img[aria-hidden=true]')).toHaveAttribute('alt', '')
       await expect(main.locator('h2')).toHaveText(copy.why)
       await expect(main.locator('details')).toHaveCount(3)
       await expect(main.locator('details[open]')).toHaveCount(0)
@@ -171,6 +206,7 @@ for (const locale of ['fa', 'en'] as const) {
       await expect(image).toHaveAttribute('alt', copy.private.alt)
       await expect(caption).toContainText(copy.private.context)
       await expect(main.locator('dl')).toBeVisible()
+      await expect(main.locator('details[open]')).toHaveCount(3)
       await main.locator('.actions button').click()
       await expect(before).toBeFocused()
       await expect(main.locator('details')).toHaveCount(0)
